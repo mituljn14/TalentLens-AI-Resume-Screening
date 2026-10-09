@@ -1,0 +1,113 @@
+{
+  "categories": {
+    "programming": [
+      "Python", "C++", "C", "Java", "JavaScript", "TypeScript", "R", "Go", "Rust",
+      "Scala", "Kotlin", "Swift", "Ruby", "PHP", "MATLAB", "Bash", "Shell", "Perl",
+      "Haskell", "Lua", "Julia", "Dart", "Assembly"
+    ],
+    "machine_learning": [
+      "Machine Learning", "Supervised Learning", "Unsupervised Learning",
+      "Reinforcement Learning", "Feature Engineering", "Model Training", "Model Evaluation",
+      "Hyperparameter Tuning", "Cross Validation", "Regression", "Classification",
+      "Clustering", "Dimensionality Reduction", "Anomaly Detection", "Time Series",
+      "Gradient Boosting", "Random Forest", "SVM", "XGBoost", "LightGBM", "CatBoost"
+    ],
+    "deep_learning": [
+      "Deep Learning", "Neural Networks", "CNN", "RNN", "LSTM", "GRU", "Transformer",
+      "Attention Mechanism", "BERT", "GPT", "ResNet", "VGG", "EfficientNet", "GAN",
+      "VAE", "Diffusion Models", "Transfer Learning", "Fine-tuning", "LoRA", "QLoRA"
+    ],
+    "nlp": [
+      "NLP", "Natural Language Processing", "Text Classification", "Named Entity Recognition",
+      "Sentiment Analysis", "Text Summarization", "Machine Translation", "Question Answering",
+      "Information Extraction", "Text Generation", "Tokenization", "Word Embeddings",
+      "Word2Vec", "GloVe", "FastText", "BERT", "RoBERTa", "GPT", "T5", "BART",
+      "Hugging Face", "SpaCy", "NLTK", "Gensim"
+    ],
+    "computer_vision": [
+      "Computer Vision", "Image Classification", "Object Detection", "Image Segmentation",
+      "Face Recognition", "Pose Estimation", "Image Generation", "OCR",
+      "YOLO", "OpenCV", "Pillow", "Detectron2", "MMDetection", "Albumentations"
+    ],
+    "generative_ai": [
+      "Generative AI", "GenAI", "LLM", "Large Language Models", "RAG",
+      "Retrieval Augmented Generation", "Prompt Engineering", "Fine-tuning",
+      "LangChain", "LangFlow", "LlamaIndex", "Vector Databases", "Embeddings",
+      "BGE-M3", "Ollama", "ChatGPT", "GPT-4", "Claude", "Gemini", "Llama",
+      "Mistral", "Qwen", "Stable Diffusion", "Midjourney", "DALL-E",
+      "Semantic Search", "Knowledge Graphs", "Agent Frameworks"
+    ],
+    "databases": [
+      "SQL", "MySQL", "PostgreSQL", "SQLite", "Microsoft SQL Server", "Oracle",
+      "MongoDB", "Redis", "Elasticsearch", "Cassandra", "DynamoDB", "Neo4j",
+      "InfluxDB", "ChromaDB", "Pinecone", "Weaviate", "Qdrant", "FAISS",
+      "SQLAlchemy", "Prisma", "Hibernate", "Mongoose"
+    ],
+    "web_development": [
+      "React", "Next.js", "Vue.js", "Angular", "Svelte", "HTML", "CSS",
+      "JavaScript", "TypeScript", "Node.js", "Express.js", "Django", "Flask",
+      "FastAPI", "Spring Boot", "Ruby on Rails", "GraphQL", "REST API",
+      "WebSocket", "Tailwind CSS", "Bootstrap", "Material UI"
+    ],
+    "cloud": [
+      "AWS", "Azure", "GCP", "Google Cloud", "Amazon Web Services",
+      "Microsoft Azure", "EC2", "S3", "Lambda", "RDS", "SageMaker",
+      "Azure ML", "Google Cloud AI", "Vertex AI", "CloudFormation",
+      "Terraform", "Pulumi", "Cloud Functions", "Cloud Run"
+    ],
+    "devops": [
+      "Docker", "Kubernetes", "CI/CD", "Jenkins", "GitHub Actions", "GitLab CI",
+      "Ansible", "Terraform", "Prometheus", "Grafana", "ELK Stack",
+      "Nginx", "Apache", "Load Balancing", "Microservices", "Service Mesh",
+      "Istio", "ArgoCD", "Helm", "Linux", "Shell Scripting"
+    ],
+    "frameworks": [
+      "TensorFlow", "PyTorch", "Keras", "Scikit-learn", "Pandas", "NumPy",
+      "SciPy", "Matplotlib", "Seaborn", "Plotly", "Streamlit", "Gradio",
+      "FastAPI", "Flask", "Django", "Celery", "Pydantic", "SQLAlchemy",
+      "Alembic", "pytest", "unittest", "Selenium", "Playwright"
+    ],
+    "tools": [
+      "Git", "GitHub", "GitLab", "Bitbucket", "Jira", "Confluence",
+      "VS Code", "PyCharm", "Jupyter", "Jupyter Notebook", "Google Colab",
+      "MLflow", "DVC", "Weights & Biases", "Neptune", "Optuna",
+      "Apache Spark", "Hadoop", "Kafka", "Airflow", "Prefect", "Dagster",
+      "Postman", "Swagger", "OpenAPI", "Slack", "Notion"
+    ]
+  },
+  "aliases": {
+    "ML": "Machine Learning",
+    "DL": "Deep Learning",
+    "NLP": "Natural Language Processing",
+    "CV": "Computer Vision",
+    "GenAI": "Generative AI",
+    "AI": "Artificial Intelligence",
+    "NN": "Neural Networks",
+    "JS": "JavaScript",
+    "TS": "TypeScript",
+    "PG": "PostgreSQL",
+    "Postgres": "PostgreSQL",
+    "Mongo": "MongoDB",
+    "K8s": "Kubernetes",
+    "GCP": "Google Cloud",
+    "AWS": "Amazon Web Services",
+    "RAG": "Retrieval Augmented Generation",
+    "LLMs": "Large Language Models",
+    "NER": "Named Entity Recognition",
+    "SA": "Sentiment Analysis",
+    "QA": "Question Answering",
+    "OD": "Object Detection",
+    "IS": "Image Segmentation",
+    "IC": "Image Classification",
+    "GAN": "Generative Adversarial Network",
+    "VAE": "Variational Autoencoder",
+    "HF": "Hugging Face",
+    "HuggingFace": "Hugging Face",
+    "SKlearn": "Scikit-learn",
+    "sklearn": "Scikit-learn",
+    "tf": "TensorFlow",
+    "pt": "PyTorch",
+    "np": "NumPy",
+    "pd": "Pandas"
+  }
+}

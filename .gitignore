@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Streamlit
+.streamlit/
+
+# Environment
+.env
+*.env
+
+# Database
+database/*.db
+database/*.db-shm
+database/*.db-wal
+
+# Uploads (user data - don't commit)
+uploads/*
+!uploads/.gitkeep
+
+# Reports (generated - don't commit)
+reports/*
+!reports/.gitkeep
+
+# Models (large files)
+*.bin
+*.pt
+*.ckpt
+models/
+
+# HuggingFace cache
+~/.cache/huggingface/
+
+# Logs
+logs/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.docker/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
