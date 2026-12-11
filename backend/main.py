@@ -57,6 +57,8 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 
 from core.graph import GRAPH
+from integration.resume_input import SUPPORTED_EXTENSIONS
+from integration.ocr_agent import ocr_status
 
 
 # ============================================================
@@ -218,6 +220,7 @@ async def health():
         "graph": "LangGraph",
         "langflow": "not_used",
         "ollama": ollama_status,
+        "ocr": ocr_status(),
         "database": "SQLite",
         "timestamp": datetime.now(
             timezone.utc
@@ -327,16 +330,14 @@ async def analyze_candidates(
             filename
         ).suffix.lower()
 
-        if extension not in {
-            ".pdf",
-            ".txt",
-        }:
+        if extension not in SUPPORTED_EXTENSIONS:
 
             raise HTTPException(
                 status_code=400,
                 detail=(
                     f"Unsupported file: {filename}. "
-                    "Only PDF and TXT are supported."
+                    "Supported types: "
+                    + ", ".join(sorted(SUPPORTED_EXTENSIONS))
                 ),
             )
 

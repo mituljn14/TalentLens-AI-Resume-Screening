@@ -280,6 +280,15 @@ def candidate_report(candidate: dict, job: dict, threshold: float) -> str:
     else:
         lines.append("No project details detected.")
 
+    questions = candidate.get("interview_questions") or {}
+    if any(questions.get(key) for key, _ in INTERVIEW_SECTIONS):
+        lines += ["", "INTERVIEW QUESTIONS", "-" * 52]
+        for key, label in INTERVIEW_SECTIONS:
+            items = questions.get(key) or []
+            if items:
+                lines.append(f"{label}:")
+                lines += [f"  {i}. {q}" for i, q in enumerate(items, 1)]
+
     lines += [
         "",
         "DISCLAIMER",
@@ -288,6 +297,57 @@ def candidate_report(candidate: dict, job: dict, threshold: float) -> str:
         "The AI-generated brief is grounded in extracted resume evidence and does not change the score or rank.",
     ]
     return "\n".join(lines)
+
+
+# ============================================================
+# INTEGRATION VIEWS (OCR + INTERVIEW QUESTIONS)
+# ============================================================
+INTERVIEW_SECTIONS = [
+    ("technical", "Technical"),
+    ("hr_behavioral", "HR & behavioral"),
+    ("project_experience", "Projects & experience"),
+    ("skill_gap", "Skill gaps"),
+]
+
+
+def render_input_source(candidate: dict) -> None:
+    """Show a note when the resume text came from OCR or could not be read."""
+    source = str(candidate.get("input_source") or "text")
+    ocr = candidate.get("ocr") or {}
+    if candidate.get("parse_error"):
+        st.warning(f"Resume could not be fully read: {candidate['parse_error']}")
+    elif source.startswith("ocr"):
+        conf = ocr.get("confidence")
+        conf_text = f"{float(conf):.0f}% mean confidence" if conf is not None else "confidence unknown"
+        st.info(
+            f"Text extracted with OCR ({ocr.get('engine') or 'ocr'}, {ocr.get('pages') or 1} page(s), {conf_text}). "
+            "Check names and skills against the original file."
+        )
+
+
+def render_interview_questions(candidate: dict) -> None:
+    questions = candidate.get("interview_questions") or {}
+    if not any(questions.get(key) for key, _ in INTERVIEW_SECTIONS):
+        return
+    source = questions.get("source") or "template"
+    source_label = "local LLM" if source == "ollama" else ("template" if source == "template" else source)
+    st.markdown(
+        f"""
+        <div class="section-title">
+          <h3>Interview questions</h3>
+          <span>Personalised from skills, projects and gaps · {escape(source_label)}</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    tabs = st.tabs([f"{label} ({len(questions.get(key) or [])})" for key, label in INTERVIEW_SECTIONS])
+    for tab, (key, _) in zip(tabs, INTERVIEW_SECTIONS):
+        with tab:
+            items = questions.get(key) or []
+            if items:
+                st.markdown("\n".join(f"{i}. {q}" for i, q in enumerate(items, 1)))
+            else:
+                st.caption("No questions in this category.")
 
 
 # ============================================================
@@ -410,6 +470,7 @@ def show_shortlisted_candidate(entry: dict) -> None:
 
     st.markdown("#### AI recruiter brief")
     st.write(candidate.get("summary") or "No summary available.")
+    render_interview_questions(candidate)
 
     report_text = entry.get("report") or candidate_report(candidate, {"title": role}, 0)
     slug = "_".join(str(name).split()) or "candidate"
@@ -545,9 +606,12 @@ with st.sidebar:
         )
         uploads = st.file_uploader(
             "Resumes",
-            type=["pdf", "txt"],
+            type=["pdf", "txt", "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"],
             accept_multiple_files=True,
-            help="Upload PDF or TXT resumes. Multiple resumes can be screened together.",
+            help=(
+                "Upload PDF, TXT or scanned/image resumes (PNG, JPG, TIFF). "
+                "Scanned files are read with OCR. Multiple resumes can be screened together."
+            ),
         )
 
         run = st.form_submit_button(
@@ -1317,6 +1381,9 @@ with t_profile:
                 """,
                 unsafe_allow_html=True,
             )
+
+        render_input_source(candidate)
+        render_interview_questions(candidate)
 
         # Equal-height candidate detail cards.
         e1, e2, e3 = st.columns(3, gap="medium")
