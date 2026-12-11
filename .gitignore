@@ -62,3 +62,8 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Large local dataset files
+data/Resume.csv
+frontend/Resume.csv
+Resume.csv
