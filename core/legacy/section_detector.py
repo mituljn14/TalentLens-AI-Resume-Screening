@@ -77,6 +77,16 @@ def _classify_heading(heading: str) -> str:
 _HEADING_RE = re.compile(
     r"^(?:[A-Z][A-Z\s&/\-]{1,50}|[A-Z][a-z]+(?:\s+[A-Z][a-z]+){0,5})$"
 )
+_ALL_CAPS_RE = re.compile(r"^[A-Z][A-Z\s&/\-]{1,50}$")
+
+
+def _is_known_heading(text: str) -> bool:
+    """True if the line names a known resume section (e.g. 'Work Experience')."""
+    normalized = re.sub(r"\s+", " ", text.strip().lower())
+    return any(
+        normalized == alias or normalized.startswith(alias + " ")
+        for alias in _ALIAS_MAP
+    )
 
 
 def detect_sections(raw_text: str) -> Dict[str, Any]:
@@ -108,6 +118,11 @@ def detect_sections(raw_text: str) -> Dict[str, Any]:
 
         # Test if this line looks like a section heading
         is_heading = bool(_HEADING_RE.match(stripped)) and len(stripped.split()) <= 6
+        # Title Case lines are usually job titles, companies or project names
+        # ("Data Scientist", "Persistent Systems"). Only treat them as headings
+        # when they name a known section; ALL CAPS lines keep the old behaviour.
+        if is_heading and not _ALL_CAPS_RE.match(stripped) and not _is_known_heading(stripped):
+            is_heading = False
 
         # Also accept lines ending with ":" that are short
         if stripped.endswith(":") and len(stripped) <= 40:

@@ -1,0 +1,101 @@
+rank,filename,tier,format,input_source,final,semantic,required,preferred,experience,matched_required,missing_required,interview_source,parse_error
+1,resume_057_aarav_menon.txt,strong,text,text,90.78,87.15,100.0,100.0,72.05,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+2,resume_081_james_deshpande.txt,strong,text,text,90.04,86.17,100.0,100.0,69.57,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+3,resume_077_diya_garcia.txt,strong,text,text,89.98,85.41,100.0,100.0,72.74,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+4,resume_093_priya_nair.txt,strong,text,text,89.94,85.77,100.0,100.0,70.54,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+5,resume_033_vikram_kapoor.txt,strong,text,text,89.11,84.64,100.0,100.0,67.89,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+6,resume_061_ananya_smith.txt,strong,text,text,88.82,83.78,100.0,100.0,69.26,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+7,resume_073_rohan_rao.txt,strong,text,text,88.38,87.17,100.0,66.67,81.28,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+8,resume_017_priya_mehta.txt,strong,text,text,88.12,82.69,100.0,100.0,67.75,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+9,resume_097_isha_mehta.txt,strong,text,text,87.91,86.22,100.0,66.67,81.28,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+10,resume_013_isha_singh.txt,strong,text,text,87.68,88.02,100.0,66.67,70.03,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+11,resume_005_riya_mehta.txt,strong,text,text,87.33,86.52,100.0,66.67,74.01,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+12,resume_065_james_singh.txt,strong,text,text,87.25,86.71,100.0,66.67,72.28,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+13,resume_021_omar_smith.txt,strong,text,text,87.12,86.83,100.0,66.67,70.37,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+14,resume_001_emily_gupta.txt,strong,text,text,86.75,86.01,100.0,66.67,70.82,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+15,resume_037_aditya_sharma.txt,strong,text,text,86.69,85.98,100.0,66.67,70.36,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+16,resume_025_hana_singh.txt,strong,text,text,86.47,85.34,100.0,66.67,71.35,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+17,resume_041_arjun_patel.txt,strong,text,text,86.45,85.38,100.0,66.67,70.95,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+18,resume_053_hana_iyer.txt,strong,text,text,86.03,84.25,100.0,66.67,72.36,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+19,resume_045_aarav_joshi.txt,strong,text,text,85.95,84.66,100.0,66.67,69.56,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+20,resume_085_arjun_garcia.txt,strong,text,text,85.42,83.2,100.0,66.67,71.52,Python; Machine Learning; NLP; PyTorch; Docker; SQL,,template,
+21,resume_070_sofia_menon.txt,good,text,text,79.46,87.36,83.33,33.33,74.49,Python; Machine Learning; NLP; PyTorch; SQL,Docker,template,
+22,resume_066_rohan_bose.txt,good,text,text,79.17,86.63,83.33,33.33,75.26,Python; Machine Learning; NLP; PyTorch; SQL,Docker,template,
+23,resume_018_ananya_singh.txt,good,text,text,78.43,86.05,83.33,33.33,70.73,Python; Machine Learning; PyTorch; Docker; SQL,NLP,template,
+24,resume_026_pooja_reddy.txt,good,text,text,78.31,85.46,83.33,33.33,72.5,Python; Machine Learning; NLP; PyTorch; SQL,Docker,template,
+25,resume_042_diya_kulkarni.txt,good,text,text,78.17,85.27,83.33,33.33,72.07,Python; Machine Learning; NLP; Docker; SQL,PyTorch,template,
+26,resume_050_omar_silva.txt,good,text,text,76.81,83.41,83.33,33.33,67.73,Python; NLP; PyTorch; Docker; SQL,Machine Learning,template,
+27,resume_078_chen_rao.txt,good,text,text,76.27,88.3,83.33,0.0,71.23,Python; Machine Learning; NLP; Docker; SQL,PyTorch,template,
+28,resume_086_sneha_nair.txt,good,text,text,74.77,84.69,83.33,0.0,74.22,Python; Machine Learning; NLP; Docker; SQL,PyTorch,template,
+29,resume_090_james_sharma.txt,good,text,text,73.51,84.04,83.33,0.0,64.94,Python; NLP; PyTorch; Docker; SQL,Machine Learning,template,
+30,resume_062_rahul_iyer.txt,good,text,text,73.3,85.06,66.67,33.33,74.31,Python; NLP; Docker; SQL,Machine Learning; PyTorch,template,
+31,resume_022_nikhil_mehta.txt,good,text,text,72.81,85.2,66.67,33.33,68.81,Python; Machine Learning; PyTorch; Docker,NLP; SQL,template,
+32,resume_006_aditya_iyer.txt,good,text,text,72.61,84.14,66.67,33.33,72.05,Python; PyTorch; Docker; SQL,Machine Learning; NLP,template,
+33,resume_002_isha_kapoor.txt,good,text,text,72.52,81.06,83.33,0.0,69.9,Python; Machine Learning; NLP; Docker; SQL,PyTorch,template,
+34,resume_038_neha_iyer.txt,good,text,text,72.47,84.42,66.67,33.33,69.24,Python; Machine Learning; PyTorch; SQL,NLP; Docker,template,
+35,resume_010_kabir_rao.txt,good,text,text,72.33,81.07,83.33,0.0,67.95,Python; Machine Learning; NLP; PyTorch; Docker,SQL,template,
+36,resume_030_aarav_sharma.txt,good,text,text,72.29,83.82,66.67,33.33,70.43,Python; NLP; Docker; SQL,Machine Learning; PyTorch,template,
+37,resume_082_ananya_joshi.txt,good,text,text,71.6,83.17,66.67,33.33,66.81,Python; Machine Learning; NLP; Docker,PyTorch; SQL,template,
+38,resume_046_rahul_khan.txt,good,text,text,70.6,78.58,83.33,0.0,63.07,Python; Machine Learning; NLP; PyTorch; SQL,Docker,template,
+39,resume_058_arjun_silva.txt,good,text,text,68.96,84.08,66.67,0.0,69.2,Python; Machine Learning; Docker; SQL,NLP; PyTorch,template,
+40,resume_098_isha_patel.txt,good,text,text,68.9,83.84,66.67,0.0,69.81,Python; Machine Learning; Docker; SQL,NLP; PyTorch,template,
+41,resume_027_omar_kapoor.txt,partial,text,text,62.99,75.48,50.0,33.33,69.16,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+42,resume_043_meera_menon.txt,partial,text,text,62.54,75.07,50.0,33.33,66.71,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+43,resume_095_vikram_silva.txt,partial,text,text,61.94,74.25,50.0,33.33,64.77,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+44,resume_051_vikram_joshi.txt,partial,text,text,61.89,73.3,50.0,33.33,69.07,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+45,resume_067_emily_khan.txt,partial,text,text,61.36,73.32,50.0,33.33,63.7,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+46,resume_091_rohan_kulkarni.txt,partial,text,text,59.03,75.13,50.0,0.0,64.69,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+47,resume_011_emily_mehta.txt,partial,text,text,58.63,74.86,50.0,0.0,62.0,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+48,resume_015_pooja_menon.txt,partial,text,text,58.61,74.26,50.0,0.0,64.78,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+49,resume_075_pooja_garcia.txt,partial,text,text,58.38,72.81,50.0,0.0,69.78,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+50,resume_003_arjun_mehta.txt,partial,text,text,56.14,71.61,50.0,0.0,53.33,Python; Docker; SQL,Machine Learning; NLP; PyTorch,template,
+51,resume_055_emily_singh.txt,partial,text,text,54.96,77.43,33.33,0.0,62.44,Python; Docker,Machine Learning; NLP; PyTorch; SQL,template,
+52,resume_031_pooja_iyer.txt,partial,text,text,54.94,71.97,33.33,33.33,56.21,Docker; SQL,Python; Machine Learning; NLP; PyTorch,template,
+53,resume_083_chen_iyer.txt,partial,text,text,54.09,76.11,33.33,0.0,60.38,Docker; SQL,Python; Machine Learning; NLP; PyTorch,template,
+54,resume_047_chen_bose.txt,partial,text,text,52.88,73.12,33.33,0.0,63.25,Docker; SQL,Python; Machine Learning; NLP; PyTorch,template,
+55,resume_071_kabir_kapoor.txt,partial,text,text,51.85,74.38,16.67,33.33,63.24,Python,Machine Learning; NLP; PyTorch; Docker; SQL,template,
+56,resume_023_isha_kulkarni.txt,partial,text,text,51.62,72.46,33.33,0.0,53.86,Python; Docker,Machine Learning; NLP; PyTorch; SQL,template,
+57,resume_063_arjun_bose.txt,partial,text,text,51.43,73.91,16.67,33.33,61.46,Docker,Python; Machine Learning; NLP; PyTorch; SQL,template,
+58,resume_035_fatima_reddy.txt,partial,text,text,48.21,74.19,16.67,0.0,61.11,SQL,Python; Machine Learning; NLP; PyTorch; Docker,template,
+59,resume_007_vikram_smith.txt,partial,text,text,47.9,73.66,16.67,0.0,60.73,Docker,Python; Machine Learning; NLP; PyTorch; SQL,template,
+60,resume_087_hana_smith.txt,partial,text,text,47.25,72.36,16.67,0.0,60.68,Python,Machine Learning; NLP; PyTorch; Docker; SQL,template,
+61,resume_028_sofia_sharma.txt,irrelevant,text,text,41.0,69.62,0.0,0.0,61.88,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+62,resume_068_james_joshi.txt,irrelevant,text,text,40.61,68.08,0.0,0.0,65.68,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+63,resume_008_meera_mehta.txt,irrelevant,text,text,39.69,66.62,0.0,0.0,63.84,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+64,resume_016_hana_gupta.txt,irrelevant,text,text,39.66,66.78,0.0,0.0,62.75,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+65,resume_060_sofia_joshi.txt,irrelevant,text,text,39.32,66.97,0.0,0.0,58.37,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+66,resume_052_chen_deshpande.txt,irrelevant,text,text,39.16,66.38,0.0,0.0,59.75,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+67,resume_076_meera_bose.txt,irrelevant,text,text,38.93,64.94,0.0,0.0,64.62,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+68,resume_092_kabir_singh.txt,irrelevant,text,text,38.9,67.13,0.0,0.0,53.36,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+69,resume_032_zara_sharma.txt,irrelevant,text,text,38.8,65.62,0.0,0.0,59.93,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+70,resume_096_zara_silva.txt,irrelevant,text,text,38.6,63.78,0.0,0.0,67.12,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+71,resume_012_mateo_patel.txt,irrelevant,text,text,38.3,64.19,0.0,0.0,62.06,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+72,resume_088_priya_singh.txt,irrelevant,text,text,37.7,62.73,0.0,0.0,63.37,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+73,resume_056_aarav_reddy.txt,irrelevant,text,text,37.53,61.97,0.0,0.0,65.42,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+74,resume_072_aditya_mehta.txt,irrelevant,text,text,37.4,63.1,0.0,0.0,58.53,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+75,resume_036_meera_gupta.txt,irrelevant,text,text,37.32,63.73,0.0,0.0,54.59,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+76,resume_020_ananya_gupta.txt,irrelevant,text,text,37.08,63.39,0.0,0.0,53.83,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+77,resume_080_nikhil_kapoor.txt,irrelevant,text,text,37.0,62.07,0.0,0.0,59.62,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+78,resume_100_siddharth_kapoor.txt,irrelevant,text,text,36.75,62.51,0.0,0.0,54.91,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+79,resume_040_priya_reddy.txt,irrelevant,text,text,36.3,61.63,0.0,0.0,54.88,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+80,resume_048_tanvi_kapoor.txt,irrelevant,text,text,35.73,60.93,0.0,0.0,52.6,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,
+81,resume_004_siddharth_wang.jpg,irrelevant,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+82,resume_009_sofia_wang.pdf,strong,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+83,resume_014_tanvi_kulkarni.jpg,good,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+84,resume_019_neha_singh.pdf,partial,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+85,resume_024_chen_smith.png,irrelevant,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+86,resume_029_zara_joshi.pdf,strong,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+87,resume_034_rahul_smith.png,good,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+88,resume_039_tanvi_reddy.pdf,partial,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+89,resume_044_rahul_bose.png,irrelevant,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+90,resume_049_vikram_rao.pdf,strong,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+91,resume_054_kabir_mehta.jpg,good,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+92,resume_059_neha_garcia.pdf,partial,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+93,resume_064_hana_kulkarni.png,irrelevant,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+94,resume_069_vikram_garcia.pdf,strong,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+95,resume_074_pooja_rao.png,good,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+96,resume_079_omar_reddy.pdf,partial,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+97,resume_084_meera_khan.jpg,irrelevant,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+98,resume_089_rahul_nair.pdf,strong,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+99,resume_094_nikhil_reddy.png,good,image,ocr_image,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)
+100,resume_099_kabir_silva.pdf,partial,scanned_pdf,ocr_pdf,0.0,0.0,0.0,0.0,0.0,,Python; Machine Learning; NLP; PyTorch; Docker; SQL,template,OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)

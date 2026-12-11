@@ -7,7 +7,9 @@ from pathlib import Path
 
 # Ensure all component paths are available during tests
 BASE_DIR = Path(__file__).parent.parent
-sys.path.insert(0, str(BASE_DIR / "langflow" / "components"))
+# Pipeline modules moved from langflow/components to core/legacy.
+sys.path.insert(0, str(BASE_DIR))
+sys.path.insert(0, str(BASE_DIR / "core" / "legacy"))
 sys.path.insert(0, str(BASE_DIR / "database"))
 sys.path.insert(0, str(BASE_DIR / "backend"))
 

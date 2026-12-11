@@ -275,6 +275,12 @@ resume-screening-final-langgraph/
 │       ├── recruitment_report_llm.py# Node 12: Ollama hiring decision brief (with fallback)
 │       └── final_output.py         # Node 13: Final JSON packaging and vector stripping
 │
+├── integration/                    # Connects OCR, screening and interview agents
+│   ├── contracts.py                # Agreed data formats + validators for every handoff
+│   ├── resume_input.py             # Routes text / PDF / image resumes (OCR when needed)
+│   ├── ocr_agent.py                # OCR Agent adapter (Tesseract + preprocessing, pluggable)
+│   └── interview_agent.py          # Interview Question Agent adapter (Ollama / template, pluggable)
+│
 ├── database/
 │   ├── models.py                   # SQLAlchemy ORM schema and database queries
 │   └── resume_screening.db         # SQLite database file
@@ -286,11 +292,15 @@ resume-screening-final-langgraph/
 │   └── skills.json                 # Curated taxonomy of 12 skill categories & aliases
 │
 ├── evaluation/
-│   └── evaluation.ipynb            # Jupyter notebook for component benchmarks
+│   ├── evaluation.ipynb            # Jupyter notebook for component benchmarks
+│   ├── generate_test_resumes.py    # Builds the 100-resume ground-truth test set
+│   ├── run_evaluation.py           # End-to-end integration test + metrics
+│   └── reports/                    # Integration test & evaluation report
 │
 ├── tests/
 │   ├── conftest.py                 # Pytest configuration
-│   └── test_system.py              # Automated test suite covering all modules
+│   ├── test_system.py              # Automated test suite covering all modules
+│   └── test_integration.py         # Cross-module integration tests
 │
 ├── uploads/                        # Local storage for uploaded candidate resumes
 ├── reports/                        # Directory for generated evaluation reports
@@ -409,6 +419,61 @@ Run the full automated test suite covering parsers, matchers, scorers, rankers, 
 ```bash
 pytest tests/test_system.py -v
 ```
+
+Run the integration tests (OCR → screening → interview questions, API uploads):
+
+```bash
+pytest tests/test_integration.py -v
+```
+
+---
+
+## 🔗 11. Module Integration (OCR · Screening · Interview Questions)
+
+The three team modules run as one LangGraph pipeline (`core/graph.py`):
+
+```text
+Upload (.txt / .pdf / .png / .jpg / .tiff)
+   │
+[resume_parser] ── integration/resume_input.py
+   │   .txt / text PDF ─► text
+   │   image / scanned PDF ─► OCR Agent (integration/ocr_agent.py) ─► raw text
+   ▼
+[section_detector … ranker]  ── Resume Screening Agent (core/legacy)
+   ▼
+[candidate_summary_llm]
+   ▼
+[interview_questions] ── Interview Question Agent (integration/interview_agent.py)
+   ▼
+[recruitment_report_llm] ─► [final_output] ─► API / Streamlit / SQLite
+```
+
+**Agreed data formats** are defined and validated in `integration/contracts.py`
+(`OCRResult`, `ParsedResume`, `InterviewQuestions`, final candidate). Each candidate in the
+API output now also carries `input_source`, `ocr` (engine, confidence, pages, error),
+`parse_error` and `interview_questions` (`technical`, `hr_behavioral`,
+`project_experience`, `skill_gap`).
+
+**OCR**: install [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) (or set
+`TESSERACT_CMD`). Without it, scanned resumes are flagged as unreadable instead of
+crashing the batch.
+
+**Plugging in a team module**: set `OCR_AGENT_MODULE` to a module exposing
+`extract_text(content: bytes, filename: str) -> str | dict`, or
+`INTERVIEW_AGENT_MODULE` to a module exposing
+`generate_questions(candidate: dict, jd: dict) -> dict`. Output is normalised and
+validated, and the built-in implementation takes over if the module fails.
+
+### Integration testing on 100 resumes
+
+```bash
+python evaluation/generate_test_resumes.py   # 100 resumes with ground truth (80 txt, 10 images, 10 scanned PDFs)
+python evaluation/run_evaluation.py          # full pipeline + metrics
+```
+
+The run writes `evaluation/reports/evaluation_report.md`, `results.json` and `candidates.csv`,
+covering data transfer between agents, OCR accuracy, skill extraction precision and recall,
+ranking quality (Spearman, NDCG@10, pairwise order), interview question relevance, and timing.
 
 ---
 

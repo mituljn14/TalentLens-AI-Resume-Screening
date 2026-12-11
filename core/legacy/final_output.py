@@ -12,6 +12,13 @@ from typing import Any, Dict, List
 logger = logging.getLogger(__name__)
 
 
+def _ocr_summary(ocr: Any) -> Any:
+    """OCR metadata for the output, without repeating the full extracted text."""
+    if not isinstance(ocr, dict):
+        return None
+    return {k: ocr.get(k) for k in ("engine", "confidence", "pages", "error")}
+
+
 def build_final_output(
     summarized_candidates: List[Dict[str, Any]],
     jd_data: Dict[str, Any],
@@ -56,6 +63,11 @@ def build_final_output(
             "projects": c.get("projects", []),
             "certifications": c.get("certifications", []),
             "summary": c.get("ai_summary", ""),
+            # Integration fields (OCR Agent + Interview Question Agent)
+            "input_source": c.get("input_source", "text"),
+            "ocr": _ocr_summary(c.get("ocr")),
+            "parse_error": c.get("error"),
+            "interview_questions": c.get("interview_questions") or {},
         }
         formatted_candidates.append(formatted)
 
@@ -79,6 +91,8 @@ def build_final_output(
             "total_candidates": total,
             "average_score": avg_score,
             "top_score": top_score,
+            "ocr_processed": sum(1 for c in formatted_candidates if str(c["input_source"]).startswith("ocr")),
+            "unreadable": sum(1 for c in formatted_candidates if c["parse_error"]),
         },
         "candidates": formatted_candidates,
         "recruitment_report": recruitment_report,

@@ -1,0 +1,460 @@
+{
+  "meta": {
+    "generated_at": "2026-12-11T19:17:50",
+    "resumes": 100,
+    "python": "3.13.14",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "ocr": {
+      "external_module": null,
+      "tesseract": "not_available"
+    },
+    "interview_source_counts": {
+      "template": 100
+    }
+  },
+  "data_transfer": {
+    "input_resumes": 100,
+    "output_candidates": 100,
+    "missing_from_output": [],
+    "contract_violations": [],
+    "integration_warnings": [],
+    "unreadable_resumes": [
+      "resume_004_siddharth_wang.jpg",
+      "resume_009_sofia_wang.pdf",
+      "resume_014_tanvi_kulkarni.jpg",
+      "resume_019_neha_singh.pdf",
+      "resume_024_chen_smith.png",
+      "resume_029_zara_joshi.pdf",
+      "resume_034_rahul_smith.png",
+      "resume_039_tanvi_reddy.pdf",
+      "resume_044_rahul_bose.png",
+      "resume_049_vikram_rao.pdf",
+      "resume_054_kabir_mehta.jpg",
+      "resume_059_neha_garcia.pdf",
+      "resume_064_hana_kulkarni.png",
+      "resume_069_vikram_garcia.pdf",
+      "resume_074_pooja_rao.png",
+      "resume_079_omar_reddy.pdf",
+      "resume_084_meera_khan.jpg",
+      "resume_089_rahul_nair.pdf",
+      "resume_094_nikhil_reddy.png",
+      "resume_099_kabir_silva.pdf"
+    ],
+    "passed": true
+  },
+  "ocr": {
+    "files": 20,
+    "processed": 0,
+    "failed": 20,
+    "mean_word_accuracy": 0.0,
+    "mean_char_accuracy": 0.0,
+    "mean_confidence": 0.0,
+    "mean_skill_recall": 0.0,
+    "name_accuracy": 0.0,
+    "email_accuracy": 0.0,
+    "word_accuracy_by_degradation": {},
+    "rows": [
+      {
+        "filename": "resume_004_siddharth_wang.jpg",
+        "format": "image",
+        "degradation": "clean",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_009_sofia_wang.pdf",
+        "format": "scanned_pdf",
+        "degradation": "clean",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_014_tanvi_kulkarni.jpg",
+        "format": "image",
+        "degradation": "skew",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_019_neha_singh.pdf",
+        "format": "scanned_pdf",
+        "degradation": "skew",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_024_chen_smith.png",
+        "format": "image",
+        "degradation": "noise",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_029_zara_joshi.pdf",
+        "format": "scanned_pdf",
+        "degradation": "noise",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_034_rahul_smith.png",
+        "format": "image",
+        "degradation": "low_contrast",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_039_tanvi_reddy.pdf",
+        "format": "scanned_pdf",
+        "degradation": "low_contrast",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_044_rahul_bose.png",
+        "format": "image",
+        "degradation": "blur",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_049_vikram_rao.pdf",
+        "format": "scanned_pdf",
+        "degradation": "blur",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_054_kabir_mehta.jpg",
+        "format": "image",
+        "degradation": "small",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_059_neha_garcia.pdf",
+        "format": "scanned_pdf",
+        "degradation": "small",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_064_hana_kulkarni.png",
+        "format": "image",
+        "degradation": "clean",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_069_vikram_garcia.pdf",
+        "format": "scanned_pdf",
+        "degradation": "clean",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_074_pooja_rao.png",
+        "format": "image",
+        "degradation": "skew",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_079_omar_reddy.pdf",
+        "format": "scanned_pdf",
+        "degradation": "skew",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_084_meera_khan.jpg",
+        "format": "image",
+        "degradation": "noise",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_089_rahul_nair.pdf",
+        "format": "scanned_pdf",
+        "degradation": "noise",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_094_nikhil_reddy.png",
+        "format": "image",
+        "degradation": "low_contrast",
+        "input_source": "ocr_image",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      },
+      {
+        "filename": "resume_099_kabir_silva.pdf",
+        "format": "scanned_pdf",
+        "degradation": "low_contrast",
+        "input_source": "ocr_pdf",
+        "ocr_confidence": null,
+        "error": "OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)",
+        "word_accuracy": 0.0,
+        "char_accuracy": 0.0,
+        "skill_recall": 0.0,
+        "name_correct": false,
+        "email_correct": false
+      }
+    ]
+  },
+  "screening": {
+    "jd_required_skills_parsed": [
+      "Python",
+      "Machine Learning",
+      "NLP",
+      "PyTorch",
+      "Docker",
+      "SQL"
+    ],
+    "jd_preferred_skills_parsed": [
+      "AWS",
+      "Kubernetes",
+      "LangChain"
+    ],
+    "jd_required_correct": true,
+    "jd_preferred_correct": true,
+    "skill_extraction_precision": 100.0,
+    "skill_extraction_recall": 100.0,
+    "skill_extraction_f1": 100.0,
+    "matched_required_exact_match_rate": 100.0,
+    "evaluated_on": "80 text resumes (OCR files scored separately)"
+  },
+  "ranking_readable_only": {
+    "candidates": 80,
+    "spearman_score_vs_relevance": 0.9683,
+    "pairwise_order_accuracy": 100.0,
+    "ndcg_at_10": 1.0,
+    "precision_at_n_strong": 100.0,
+    "n_strong": 20
+  },
+  "ranking": {
+    "score_formula_mismatches": [],
+    "spearman_score_vs_relevance": 0.6222,
+    "pairwise_order_accuracy": 82.0,
+    "ndcg_at_10": 1.0,
+    "precision_at_25_strong": 80.0,
+    "top10_tiers": [
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong",
+      "strong"
+    ],
+    "mean_score_by_tier": {
+      "strong": 70.25,
+      "good": 59.33,
+      "partial": 44.67,
+      "irrelevant": 30.63
+    },
+    "score_range_by_tier": {
+      "strong": [
+        0.0,
+        90.78
+      ],
+      "good": [
+        0.0,
+        79.46
+      ],
+      "partial": [
+        0.0,
+        62.99
+      ],
+      "irrelevant": [
+        0.0,
+        41.0
+      ]
+    },
+    "tier_means_monotonic": true
+  },
+  "interview_questions": {
+    "candidates_with_valid_output": 100,
+    "all_four_categories_present": 100.0,
+    "mean_questions_per_candidate": 13.12,
+    "missing_skill_coverage": 100.0,
+    "technical_mentions_candidate_skill": 100.0,
+    "project_questions_reference_resume": 100.0,
+    "questions_mentioning_job_title_or_skill": 61.04,
+    "unique_question_sets": "81/100",
+    "sources": {
+      "template": 100
+    }
+  },
+  "performance": {
+    "total_seconds": 43.43,
+    "seconds_per_resume": 0.434,
+    "stage_seconds": {
+      "resume_parser": 1.092,
+      "section_detector": 0.009,
+      "information_extractor": 0.02,
+      "jd_processor": 0.034,
+      "bge_m3_embeddings": 23.447,
+      "semantic_similarity": 0.008,
+      "skill_matcher": 0.073,
+      "experience_matcher": 6.587,
+      "deterministic_scorer": 0.001,
+      "ranker": 0.0,
+      "candidate_summary_llm": 4.073,
+      "interview_questions": 4.025,
+      "recruitment_report_llm": 4.054,
+      "final_output": 0.004
+    }
+  },
+  "sample_interview_questions": {
+    "filename": "resume_070_sofia_menon.txt",
+    "rank": 21,
+    "missing_required": [
+      "Docker"
+    ],
+    "questions": {
+      "technical": [
+        "In 'Document QA Bot' you used Python. What was the hardest technical decision involving Python, and what alternatives did you consider?",
+        "As Data Scientist at Freshworks, how exactly did you use Machine Learning, and what would you improve in that work today?",
+        "As Machine Learning Engineer at Accenture, how exactly did you use NLP, and what would you improve in that work today?",
+        "How would you combine Python and Machine Learning to build a key component of a AI/ML Engineer system?",
+        "How do you test, debug and monitor the systems you build as a AI/ML Engineer?"
+      ],
+      "hr_behavioral": [
+        "Why are you interested in the AI/ML Engineer position, and what do you want to learn in your next role?",
+        "Tell us about a time you disagreed with a teammate on a technical decision. How was it resolved?",
+        "Describe a deadline you were at risk of missing. What did you do?",
+        "How do you explain a complex technical result to non-technical stakeholders?"
+      ],
+      "project_experience": [
+        "In your project 'Fake News Detector', what was your exact contribution and what would you do differently now?",
+        "In your project 'Document QA Bot', what was your exact contribution and what would you do differently now?",
+        "As Machine Learning Engineer at Accenture, which result are you most proud of, and how did you measure its impact?",
+        "As Data Scientist at Freshworks, which result are you most proud of, and how did you measure its impact?"
+      ],
+      "skill_gap": [
+        "The role requires Docker, which is not listed on your resume. What is your exposure to it, and how would you get productive with it in the first month?",
+        "AWS is a plus for this team. Have you worked with anything similar?"
+      ],
+      "source": "template"
+    }
+  }
+}
