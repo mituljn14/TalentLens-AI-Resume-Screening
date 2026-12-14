@@ -1,0 +1,35 @@
+Emily Gupta
+emily.gupta@example.com | +91 9702632297 | linkedin.com/in/emilygupta
+
+SUMMARY
+Machine learning practitioner focused on NLP and production model deployment. 5 years of experience.
+
+TECHNICAL SKILLS
+PyTorch, SQL, NLP, Docker, Linux, Scikit-learn, Kubernetes, Python, LangChain, Machine Learning, NumPy, Pandas
+
+EDUCATION
+B.E. Information Technology
+NIT Trichy, 2022
+CGPA: 6.8/10
+
+EXPERIENCE
+NLP Engineer
+Persistent Systems
+Jan 2024 – Present
+- Fine-tuned BERT models for named entity recognition
+- Monitored model drift in production
+
+Data Scientist
+Mindtree
+Jan 2022 – Dec 2023
+- Wrote SQL queries to build feature tables
+- Evaluated models with cross validation and A/B tests
+
+PROJECTS
+Document QA Bot
+Built document qa bot as an end-to-end project.
+Technologies: LangChain, Python
+
+Resume Ranker
+Built resume ranker as an end-to-end project.
+Technologies: Python, NLP, FAISS

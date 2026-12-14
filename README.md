@@ -458,6 +458,8 @@ API output now also carries `input_source`, `ocr` (engine, confidence, pages, er
 `TESSERACT_CMD`). Without it, scanned resumes are flagged as unreadable instead of
 crashing the batch.
 
+**Demo:** see [`demo/DEMO.md`](demo/DEMO.md) for a step-by-step demo script with sample resumes.
+
 **Team modules in use**:
 - *Interview questions:* Divya's agent (`frontend/interview_generator.py`) generates them in the pipeline
   through `integration/divya_interview_adapter.py`. Set `INTERVIEW_AGENT=builtin` for the local generator instead.

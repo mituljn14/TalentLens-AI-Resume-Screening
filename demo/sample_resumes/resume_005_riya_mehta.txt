@@ -1,0 +1,35 @@
+Riya Mehta
+riya.mehta@example.com | +91 9771410971 | linkedin.com/in/riyamehta
+
+SUMMARY
+Machine learning practitioner focused on NLP and production model deployment. 6 years of experience.
+
+TECHNICAL SKILLS
+Deep Learning, Linux, Git, Hugging Face, AWS, Python, PyTorch, NLP, LangChain, Docker, Machine Learning, SQL
+
+EDUCATION
+M.Tech Artificial Intelligence
+NIT Trichy, 2020
+CGPA: 6.8/10
+
+EXPERIENCE
+Machine Learning Engineer
+Deloitte
+Jan 2023 – Present
+- Built NLP pipelines processing 2M documents per day
+- Packaged models in Docker and served them behind FastAPI
+
+NLP Engineer
+Infosys
+Jan 2020 – Dec 2022
+- Fine-tuned BERT models for named entity recognition
+- Built semantic search over support tickets
+
+PROJECTS
+Document QA Bot
+Built document qa bot as an end-to-end project.
+Technologies: LangChain, Python
+
+Resume Ranker
+Built resume ranker as an end-to-end project.
+Technologies: Python, NLP, FAISS
