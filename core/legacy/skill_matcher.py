@@ -25,7 +25,8 @@ except ImportError:
 
 
 # ─── Load Skills Dictionary ────────────────────────────────────────────────────
-_SKILLS_PATH = Path(__file__).parent.parent / "data" / "skills.json"
+# Repository root is two levels up from core/legacy/.
+_SKILLS_PATH = Path(__file__).resolve().parents[2] / "data" / "skills.json"
 _SKILL_ALIASES: Dict[str, str] = {}
 _ALIAS_LOADED = False
 

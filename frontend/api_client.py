@@ -31,6 +31,13 @@ _REPO_ROOT = os.path.abspath(os.path.join(_HERE, ".."))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
+# Read the repo's .env before DATA_SOURCE_MODE / API_BASE_URL below are evaluated.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(_REPO_ROOT, ".env"))
+except ImportError:
+    pass
+
 import dataset_loader
 import mock_data
 
@@ -225,6 +232,10 @@ def _team_candidate_to_ui(cand: dict[str, Any], job: dict[str, Any], index: int)
     summary = cand.get("summary") or cand.get("ai_summary") or ""
     rank = cand.get("rank") or index
 
+    # Interview kit generated in the pipeline by the Interview Question Agent.
+    interview_questions = cand.get("interview_questions") or {}
+    interview_kit = interview_questions.get("kit") if isinstance(interview_questions, dict) else None
+
     recs: list[str] = []
     for m in missing_required[:4]:
         recs.append(f"Close required skill gap: {m} (project or certification).")
@@ -261,7 +272,12 @@ def _team_candidate_to_ui(cand: dict[str, Any], job: dict[str, Any], index: int)
         "missing_preferred_skills": missing_preferred,
         "projects": projects,
         "resume_summary": summary,
-        "resume_text": summary,
+        "resume_text": cand.get("resume_text") or summary,
+        "input_source": cand.get("input_source") or "text",
+        "ocr": cand.get("ocr"),
+        "parse_error": cand.get("parse_error"),
+        "interview_questions": interview_questions,
+        "interview_kit": interview_kit,
         "duplicate_flag": bool(cand.get("duplicate_flag") or cand.get("is_duplicate")),
         "duplicate_of": cand.get("duplicate_of"),
         "upskilling_recommendations": recs,
@@ -385,7 +401,8 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
     """
     # Try FastAPI analyze first (full team pipeline) if server is up.
     try:
-        health = requests.get(_url("/api/health"), timeout=2)
+        # Generous timeout: falling back silently skips OCR and the team pipeline.
+        health = requests.get(_url("/api/health"), timeout=max(5, API_TIMEOUT_SECONDS // 3))
         api_up = health.ok
     except Exception:
         api_up = False
@@ -408,6 +425,9 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
             "job_title": job.get("title", ""),
             "job_description": job.get("description", ""),
         }
+        # Store results under the job selected in the dashboard (not a new job).
+        if str(job_id).isdigit():
+            data["job_id"] = str(job_id)
         # Include skills in JD text hint if description is sparse.
         if not data["job_description"].strip():
             skills = ", ".join(job.get("required_skills") or [])
@@ -419,16 +439,35 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
         except Exception as exc:
             raise APIClientError(f"Team analyze API failed: {exc}") from exc
 
+        # Report what actually happened to each file (text, OCR, or unreadable).
+        by_file = {c.get("filename"): c for c in (payload.get("candidates") or [])} if isinstance(payload, dict) else {}
+        skipped = {f.get("filename"): f.get("reason") for f in (payload.get("skipped_files") or [])} if isinstance(payload, dict) else {}
         results = []
         total = len(files)
+        success = failed = 0
         for i, fobj in enumerate(files, start=1):
-            row = {"filename": getattr(fobj, "name", f"resume_{i}.pdf"), "status": "Success", "message": "Analyzed by team pipeline."}
+            filename = getattr(fobj, "name", f"resume_{i}.pdf")
+            cand = by_file.get(filename) or {}
+            ocr = cand.get("ocr") or {}
+            if not cand:
+                status, message = "Failed", skipped.get(filename) or "Not returned by the pipeline (empty file?)."
+            elif cand.get("parse_error"):
+                status, message = "Failed", str(cand["parse_error"])
+            elif str(cand.get("input_source", "")).startswith("ocr"):
+                conf = ocr.get("confidence")
+                status = "Scanned OCR Used"
+                message = f"OCR ({ocr.get('engine')}), confidence {conf}%. Rank #{cand.get('rank')}." if conf is not None else f"OCR ({ocr.get('engine')}). Rank #{cand.get('rank')}."
+            else:
+                status, message = "Success", f"Analyzed by team pipeline. Rank #{cand.get('rank')}."
+            if status == "Failed":
+                failed += 1
+            else:
+                success += 1
+            row = {"filename": filename, "status": status, "message": message}
             results.append(row)
             if progress_callback:
                 progress_callback(i, total, row)
-        # Also return summary
-        n = len((payload.get("candidates") or [])) if isinstance(payload, dict) else 0
-        return {"job_id": str(job_id), "total_files": total, "processed": total, "success": n or total, "failed": 0, "results": results, "raw": payload}
+        return {"job_id": str(job_id), "total_files": total, "processed": total, "success": success, "failed": failed, "results": results, "raw": payload}
 
     # Fallback: local parse + score + persist to DB.
     from database.models import Candidate, Evaluation, get_or_create_candidate
@@ -481,6 +520,9 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
                         text = "\n".join(parts)
                     except Exception:
                         text = ""
+                elif lower.endswith((".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp")):
+                    # Images need OCR, which only the team pipeline (FastAPI) runs.
+                    raise APIClientError("Image resume needs OCR: start the backend API (python backend/main.py) and retry.")
                 elif lower.endswith(".docx"):
                     try:
                         import docx  # type: ignore

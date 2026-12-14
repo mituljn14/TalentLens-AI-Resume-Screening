@@ -63,6 +63,8 @@ Thumbs.db
 .coverage
 htmlcov/
 
+# Generated evaluation data (rebuild with evaluation/generate_test_resumes.py)
+evaluation/test_data/
 # Large local dataset files
 data/Resume.csv
 frontend/Resume.csv

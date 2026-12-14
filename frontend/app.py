@@ -87,7 +87,7 @@ def _init_state() -> None:
         "interview_kits": {},
         "bias_reports": {},
         "last_upload_result": None,
-        "data_source_mode": "mock",
+        "data_source_mode": get_data_source_mode(),  # follows DATA_SOURCE_MODE (.env)
         "dataset_status": None,
         "last_dataset_load": None,
     }
@@ -364,12 +364,16 @@ def render_create_job_and_upload(role: str, jobs: list[dict[str, Any]], selected
             return
         st.markdown(f"**Selected job:** {selected_job.get('title')} ({selected_job.get('job_id')})")
         files = st.file_uploader(
-            "Upload resumes (PDF/DOCX/TXT/MD) - supports bulk files",
-            type=["pdf", "docx", "txt", "md"],
+            "Upload resumes (PDF/DOCX/TXT/MD, or scanned PNG/JPG/TIFF) - supports bulk files",
+            type=["pdf", "docx", "txt", "md", "png", "jpg", "jpeg", "tif", "tiff", "bmp", "webp"],
             accept_multiple_files=True,
             key="resume_upload_files",
         )
-        st.caption("Tip: include 'scan'/'ocr' in filename to simulate OCR path; include 'corrupt'/'error' to simulate a failed parse.")
+        if get_data_source_mode() in {"team", "fastapi"}:
+            st.caption("Team mode: files go through the full pipeline (OCR for scans and images, screening, interview questions).")
+        else:
+            st.caption("Mock/Kaggle mode: OCR is simulated. Switch to Live Team Backend for real OCR. "
+                       "Tip: include 'scan'/'ocr' in filename to simulate OCR path; include 'corrupt'/'error' to simulate a failed parse.")
 
         if st.button("Process Uploaded Resumes", type="primary", use_container_width=True, disabled=not files):
             progress_bar = st.progress(0)
@@ -584,6 +588,12 @@ def render_candidate_profile_and_interview_kit(selected_job: dict[str, Any], can
             f"**Experience:** {candidate.get('years_experience', 'N/A')} years  \n"
             f"**Education:** {candidate.get('education_details') or candidate.get('education', 'N/A')}"
         )
+        if candidate.get("parse_error"):
+            st.markdown(_badge(f"Unreadable resume: {candidate['parse_error']}", "red"), unsafe_allow_html=True)
+        elif str(candidate.get("input_source", "")).startswith("ocr"):
+            ocr = candidate.get("ocr") or {}
+            conf = ocr.get("confidence")
+            st.markdown(_badge(f"Text from OCR ({ocr.get('engine', 'ocr')}" + (f", {conf}% confidence)" if conf is not None else ")"), "amber"), unsafe_allow_html=True)
         if candidate.get("duplicate_flag"):
             ref = candidate.get("duplicate_of") or "another candidate"
             st.markdown(_badge(f"Duplicate Warning: possible duplicate of {ref}", "amber"), unsafe_allow_html=True)
@@ -666,7 +676,9 @@ def render_candidate_profile_and_interview_kit(selected_job: dict[str, Any], can
             unsafe_allow_html=True,
         )
 
-    kit = st.session_state["interview_kits"].get(kit_key)
+    # In team mode the pipeline already generated a kit with the same agent; show it
+    # until the recruiter regenerates one.
+    kit = st.session_state["interview_kits"].get(kit_key) or candidate.get("interview_kit")
     if kit:
         st.markdown(
             f"**Source:** {kit.get('source', 'N/A')} ({kit.get('provider', 'N/A')})"

@@ -1,0 +1,26 @@
+AI/ML Engineer
+
+Job Title: AI/ML Engineer
+
+We are hiring an AI/ML Engineer to build and deploy NLP and machine learning systems.
+
+Responsibilities:
+- Design, train and evaluate machine learning models for text understanding
+- Build NLP pipelines that process millions of documents
+- Deploy models as containerised services and monitor them in production
+- Work with data engineers to build reliable SQL data pipelines
+- Collaborate with product teams to ship LLM-powered features
+
+Requirements:
+- Python (required)
+- Machine Learning (required)
+- NLP (required)
+- PyTorch (required)
+- Docker (required)
+- SQL (required)
+- 3+ years of experience in ML
+
+Preferred:
+- AWS
+- Kubernetes
+- LangChain

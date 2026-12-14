@@ -23,7 +23,8 @@ except ImportError:
         def __init__(self, data=None): self.data = data or {}
 
 # ─── Load Skills Dictionary ────────────────────────────────────────────────────
-_SKILLS_PATH = Path(__file__).parent.parent / "data" / "skills.json"
+# Repository root is two levels up from core/legacy/.
+_SKILLS_PATH = Path(__file__).resolve().parents[2] / "data" / "skills.json"
 _ALL_SKILLS: List[str] = []
 _SKILL_ALIASES: Dict[str, str] = {}
 
@@ -63,7 +64,7 @@ URL_RE = re.compile(
     r"https?://[^\s<>\"{}|\\^`\[\]]+",
     re.IGNORECASE
 )
-YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
+YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")  # non-capturing: findall must return full years
 CGPA_RE = re.compile(
     r"(?:cgpa|gpa|grade|score)\s*[:\-]?\s*(\d+\.?\d*)\s*(?:/\s*(\d+\.?\d*))?",
     re.IGNORECASE
@@ -285,8 +286,13 @@ def _extract_experience(exp_text: str) -> List[Dict[str, Any]]:
         # Heuristic: a job entry starts with a line containing a company or title
         first_line = lines[0]
         
-        has_date = bool(YEAR_RE.search(first_line)) or bool(re.search(r"present|current", first_line, re.IGNORECASE))
-        is_short = len(first_line) <= 80
+        # A new job block has a date within its first three lines
+        # (title / company / dates in any order), not only on the first line.
+        has_date = any(
+            YEAR_RE.search(l) or re.search(r"\b(?:present|current)\b", l, re.IGNORECASE)
+            for l in lines[:3]
+        )
+        is_short = len(first_line) <= 80 and not first_line.startswith(("-", "•", "*"))
 
         if is_short and (has_date or len(current_entry) == 0):
             # Save previous entry
@@ -309,7 +315,9 @@ def _extract_experience(exp_text: str) -> List[Dict[str, Any]]:
             for i, line in enumerate(lines[:4]):
                 # Date detection
                 if YEAR_RE.search(line):
-                    parts = re.split(r"\s*[-–—to]+\s*", line, maxsplit=1)
+                    # Split "Oct 2020 – Present" / "2019 to 2021" on a dash or the word "to"
+                    # (the old character class [-–—to] also split inside "Oct").
+                    parts = re.split(r"\s*(?:[-–—]+|\bto\b)\s*", line, maxsplit=1)
                     current_entry["start_date"] = _parse_date(parts[0]) if parts else None
                     if len(parts) > 1:
                         current_entry["end_date"] = _parse_date(parts[1]) or parts[1].strip()
@@ -319,6 +327,8 @@ def _extract_experience(exp_text: str) -> List[Dict[str, Any]]:
                     current_entry["company"] = line
                 else:
                     description_lines.append(line)
+            # Keep every bullet after the header lines, not just the first one.
+            description_lines.extend(lines[4:])
         else:
             description_lines.append(text)
 

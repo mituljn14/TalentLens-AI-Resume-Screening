@@ -24,9 +24,16 @@ except ImportError:
 
 
 # ─── Load Skills Dictionary ────────────────────────────────────────────────────
-_SKILLS_PATH = Path(__file__).parent.parent / "data" / "skills.json"
+# Repository root is two levels up from core/legacy/.
+_SKILLS_PATH = Path(__file__).resolve().parents[2] / "data" / "skills.json"
 _ALL_SKILLS_SET: set = set()
 _SKILL_ALIASES: Dict[str, str] = {}
+_CANONICAL_NAMES: Dict[str, str] = {}  # lower-case -> spelling used in skills.json
+
+
+def _SKILLS_BY_LENGTH() -> List[str]:
+    """Known skills, longest first (so 'machine learning' wins over 'learning')."""
+    return sorted(_ALL_SKILLS_SET, key=len, reverse=True)
 
 def _load_skills():
     global _ALL_SKILLS_SET, _SKILL_ALIASES
@@ -38,6 +45,7 @@ def _load_skills():
         for skills_list in data.get("categories", {}).values():
             for s in skills_list:
                 _ALL_SKILLS_SET.add(s.lower())
+                _CANONICAL_NAMES.setdefault(s.lower(), s)
         _SKILL_ALIASES = {k.lower(): v.lower() for k, v in data.get("aliases", {}).items()}
     except Exception as e:
         logger.warning(f"Could not load skills.json: {e}")
@@ -79,29 +87,33 @@ DEGREE_RE = re.compile(
 def _extract_skills_from_text(text: str) -> List[str]:
     """Extract skills mentioned in a text block using the skills dictionary."""
     _load_skills()
-    found = set()
-    
+    found: Dict[str, str] = {}  # lower-case skill -> display name
+
     # Tokenize
     tokens = re.split(r"[,;/\|\n•·\t]+", text)
     for token in tokens:
-        cleaned = token.strip().lower()
-        cleaned = re.sub(r"^[-•·*\d.)\s]+", "", cleaned).strip()
-        
-        # Check aliases
-        resolved = _SKILL_ALIASES.get(cleaned, cleaned)
-        
-        # Direct match
-        if resolved in _ALL_SKILLS_SET:
-            found.add(token.strip())
+        cleaned = re.sub(r"^[-•·*\d.)\s]+", "", token.strip()).strip()
+        if not cleaned:
             continue
-        
-        # Multi-word match within text
-        for skill in _ALL_SKILLS_SET:
-            if skill in cleaned or cleaned in skill:
-                found.add(skill.title() if len(skill) > 3 else skill.upper())
-                break
+        lowered = cleaned.lower()
 
-    return sorted(list(found))
+        # Whole token is a known skill or alias (keep the JD's own spelling)
+        resolved = _SKILL_ALIASES.get(lowered, lowered)
+        if resolved in _ALL_SKILLS_SET:
+            found.setdefault(lowered, cleaned)
+            continue
+
+        # Otherwise find every known skill inside the token as a whole word,
+        # longest first, so "Python (required)" -> Python, and short skills
+        # such as "R" or "Lua" no longer match inside "Required" / "evaluate".
+        remaining = lowered
+        for skill in _SKILLS_BY_LENGTH():
+            pattern = rf"(?<![a-z0-9+#.]){re.escape(skill)}(?![a-z0-9+#])"
+            if re.search(pattern, remaining):
+                found.setdefault(skill, _CANONICAL_NAMES.get(skill, skill))
+                remaining = re.sub(pattern, " ", remaining)
+
+    return sorted(found.values(), key=str.lower)
 
 
 def _classify_section_skills(section_text: str) -> Dict[str, List[str]]:
@@ -219,9 +231,23 @@ def process_job_description(job_title: str, jd_text: str) -> Dict[str, Any]:
     all_required: List[str] = []
     all_preferred: List[str] = []
 
+    # When the JD has an explicit requirements section, skills that are only
+    # mentioned while describing the job (intro, responsibilities) are not
+    # treated as requirements; responsibilities are scored by the experience
+    # matcher instead. Free-text JDs without such a section keep the default.
+    has_required_section = any(
+        REQUIRED_RE.search(name) and not PREFERRED_RE.search(name) for name in sections
+    )
+    descriptive = re.compile(
+        r"^(?:general|responsibilit|what you.ll do|about the role|job description|overview)",
+        re.IGNORECASE,
+    )
+
     for sec_name, sec_text in sections.items():
+        if has_required_section and descriptive.match(sec_name):
+            continue
         classified = _classify_section_skills(sec_text)
-        
+
         # Sections with "preferred" in name => preferred
         if PREFERRED_RE.search(sec_name):
             all_preferred.extend(classified["required"])

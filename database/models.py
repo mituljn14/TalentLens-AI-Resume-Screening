@@ -13,8 +13,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import (
     Column, Integer, String, Float, Text, DateTime, ForeignKey, create_engine
 )
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, relationship, Session
+from sqlalchemy.orm import declarative_base, sessionmaker, relationship, Session
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +128,9 @@ class Evaluation(Base):
     matched_preferred_skills = Column(Text, default="[]")  # JSON
     missing_preferred_skills = Column(Text, default="[]")  # JSON
     summary = Column(Text)
+    # JSON: projects, education, experience, interview questions and OCR
+    # metadata produced by the integrated pipeline (read by the HR dashboard).
+    details = Column(Text, default="{}")
     created_at = Column(DateTime, default=datetime.utcnow)
 
     candidate = relationship("Candidate", back_populates="evaluations")
@@ -138,8 +140,16 @@ class Evaluation(Base):
 # ─── Database Initialization ───────────────────────────────────────────────────
 
 def init_db():
-    """Create all tables if they don't exist."""
+    """Create all tables if they don't exist, and add columns introduced later."""
     Base.metadata.create_all(bind=engine)
+    # create_all() never alters existing tables, so add new columns to
+    # databases created by older versions of the app.
+    from sqlalchemy import inspect, text
+    columns = {c["name"] for c in inspect(engine).get_columns("evaluations")}
+    if "details" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE evaluations ADD COLUMN details TEXT DEFAULT '{}'"))
+        logger.info("Added evaluations.details column.")
     logger.info("Database initialized.")
 
 
@@ -270,28 +280,78 @@ def save_evaluation(
     return eval_record
 
 
-def persist_results(db: Session, pipeline_output: Dict[str, Any]) -> Dict[str, Any]:
+def _final_to_internal(c: Dict[str, Any]) -> Dict[str, Any]:
+    """Convert a candidate from the pipeline's final output into the flat
+    field names used by get_or_create_candidate / save_evaluation.
+
+    The final output nests scores under ``scores`` and skills under ``skills``
+    and has name/email at the top level; reading it with the flat names stored
+    every candidate with zero scores, no skills, no name and no summary.
+    Already-flat (internal) candidates pass through unchanged.
     """
-    Persist the full LangFlow pipeline output to the database.
-    
+    if "scores" not in c and "final_score" in c:
+        return c
+    scores = c.get("scores") or {}
+    skills = c.get("skills") or {}
+    if isinstance(skills, list):  # internal shape: plain list of skills
+        skills = {"all": skills}
+    return {
+        **c,
+        "personal_info": c.get("personal_info") or {
+            "name": c.get("name"), "email": c.get("email"), "phone": c.get("phone"),
+        },
+        "skills": skills.get("all", []),
+        "semantic_score": scores.get("semantic", c.get("semantic_score", 0)),
+        "required_skill_score": scores.get("required_skills", c.get("required_skill_score", 0)),
+        "preferred_skill_score": scores.get("preferred_skills", c.get("preferred_skill_score", 0)),
+        "experience_score": scores.get("experience", c.get("experience_score", 0)),
+        "final_score": scores.get("final", c.get("final_score", 0)),
+        "matched_required_skills": skills.get("matched_required", c.get("matched_required_skills", [])),
+        "missing_required_skills": skills.get("missing_required", c.get("missing_required_skills", [])),
+        "matched_preferred_skills": skills.get("matched_preferred", c.get("matched_preferred_skills", [])),
+        "missing_preferred_skills": skills.get("missing_preferred", c.get("missing_preferred_skills", [])),
+        "ai_summary": c.get("summary") or c.get("ai_summary"),
+    }
+
+
+def _details_json(c: Dict[str, Any]) -> str:
+    keys = ("projects", "education", "experience", "certifications", "interview_questions",
+            "input_source", "ocr", "parse_error", "phone", "linkedin", "github")
+    return json.dumps({k: c.get(k) for k in keys if c.get(k) is not None}, ensure_ascii=False, default=str)
+
+
+def persist_results(db: Session, pipeline_output: Dict[str, Any], job_id: Optional[int] = None) -> Dict[str, Any]:
+    """
+    Persist the pipeline's final output to the database.
+
     Args:
         db: SQLAlchemy session
-        pipeline_output: Final structured JSON from the pipeline
-    
+        pipeline_output: final_output from core.graph (``job`` + ``candidates``)
+        job_id: attach the evaluations to this existing job (e.g. the job the
+            recruiter selected in the HR dashboard) instead of creating a new one
+
     Returns:
         dict with job_id, candidate_ids, evaluation_ids
     """
-    jd_data = pipeline_output.get("processed_jd", {})
+    job_out = pipeline_output.get("job") or {}
+    jd_data = pipeline_output.get("processed_jd") or {
+        "job_title": job_out.get("title") or "Unknown Position",
+        "jd_text": job_out.get("description", ""),
+        "required_skills": job_out.get("required_skills", []),
+        "preferred_skills": job_out.get("preferred_skills", []),
+    }
     candidates = pipeline_output.get("candidates", [])
 
-    # Save job
-    job = save_job(db, jd_data)
-    logger.info(f"Saved job '{job.job_title}' with ID {job.id}.")
+    job = db.query(Job).filter(Job.id == job_id).first() if job_id is not None else None
+    if job is None:
+        job = save_job(db, jd_data)
+        logger.info(f"Saved job '{job.job_title}' with ID {job.id}.")
 
     saved_candidates = []
     evaluation_ids = []
 
-    for c in candidates:
+    for raw in candidates:
+        c = _final_to_internal(raw)
         # Get or create candidate (duplicate detection via file hash)
         candidate, is_duplicate = get_or_create_candidate(db, c)
         saved_candidates.append({
@@ -302,7 +362,15 @@ def persist_results(db: Session, pipeline_output: Dict[str, Any]) -> Dict[str, A
 
         # Save evaluation
         evaluation = save_evaluation(db, candidate, job, c)
+        evaluation.details = _details_json(c)
+        db.flush()
         evaluation_ids.append(evaluation.id)
+
+    # Re-rank everything stored for this job (it may hold earlier uploads too).
+    evals = db.query(Evaluation).filter(Evaluation.job_id == job.id).all()
+    evals.sort(key=lambda e: (-(e.final_score or 0), -(e.required_skill_score or 0), e.id))
+    for i, ev in enumerate(evals, start=1):
+        ev.rank = i
 
     db.commit()
     logger.info(f"Persisted {len(saved_candidates)} candidates for job {job.id}.")
@@ -325,6 +393,14 @@ def get_jobs(db: Session) -> List[Dict]:
         }
         for j in jobs
     ]
+
+
+def _load_details(value: Optional[str]) -> Dict[str, Any]:
+    try:
+        data = json.loads(value or "{}")
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
 
 
 def get_job_with_candidates(db: Session, job_id: int) -> Optional[Dict]:
@@ -360,11 +436,17 @@ def get_job_with_candidates(db: Session, job_id: int) -> Optional[Dict]:
             "matched_preferred_skills": json.loads(ev.matched_preferred_skills or "[]"),
             "missing_preferred_skills": json.loads(ev.missing_preferred_skills or "[]"),
             "summary": ev.summary,
+            "candidate_id": c.id,
+            "file_hash": c.file_hash,
+            **_load_details(ev.details),
         })
 
     return {
         "id": job.id,
         "job_title": job.job_title,
+        "job_description": job.job_description,
+        "required_skills": json.loads(job.required_skills or "[]"),
+        "preferred_skills": json.loads(job.preferred_skills or "[]"),
         "created_at": job.created_at.isoformat() if job.created_at else None,
         "candidates": candidates_data,
     }

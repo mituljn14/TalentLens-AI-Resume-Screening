@@ -57,6 +57,8 @@ load_dotenv(BASE_DIR / ".env")
 # ============================================================
 
 from core.graph import GRAPH
+from integration.resume_input import SUPPORTED_EXTENSIONS
+from integration.ocr_agent import ocr_status
 
 
 # ============================================================
@@ -200,9 +202,15 @@ async def health():
     try:
         import requests
 
+        import os
+
+        # 127.0.0.1 instead of "localhost": on Windows a refused "localhost"
+        # connection first tries IPv6 and takes ~4 s, which made /api/health
+        # slower than the dashboard's health-check timeout.
+        ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").replace("://localhost", "://127.0.0.1")
         response = requests.get(
-            "http://localhost:11434/api/tags",
-            timeout=3,
+            f"{ollama_url}/api/tags",
+            timeout=1,
         )
 
         if response.ok:
@@ -218,6 +226,7 @@ async def health():
         "graph": "LangGraph",
         "langflow": "not_used",
         "ollama": ollama_status,
+        "ocr": ocr_status(),
         "database": "SQLite",
         "timestamp": datetime.now(
             timezone.utc
@@ -247,6 +256,9 @@ async def analyze_candidates(
     experience_weight: float = Form(0.10),
 
     shortlist_size: int = Form(5),
+
+    # Optional: store results under an existing job (HR dashboard "team" mode)
+    job_id: int | None = Form(None),
 ):
 
     # --------------------------------------------------------
@@ -315,6 +327,7 @@ async def analyze_candidates(
     # ========================================================
 
     graph_resumes = []
+    skipped_files = []
 
     for upload in resumes:
 
@@ -327,18 +340,16 @@ async def analyze_candidates(
             filename
         ).suffix.lower()
 
-        if extension not in {
-            ".pdf",
-            ".txt",
-        }:
-
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    f"Unsupported file: {filename}. "
-                    "Only PDF and TXT are supported."
+        if extension not in SUPPORTED_EXTENSIONS:
+            # Skip just this file; one bad file must not reject the whole batch.
+            skipped_files.append({
+                "filename": filename,
+                "reason": (
+                    f"Unsupported file type '{extension}'. Supported: "
+                    + ", ".join(sorted(SUPPORTED_EXTENSIONS))
                 ),
-            )
+            })
+            continue
 
         content = await upload.read()
 
@@ -385,7 +396,8 @@ async def analyze_candidates(
 
         raise HTTPException(
             status_code=400,
-            detail="No valid resumes were uploaded.",
+            detail="No valid resumes were uploaded."
+            + (" " + "; ".join(f"{f['filename']}: {f['reason']}" for f in skipped_files) if skipped_files else ""),
         )
 
     # ========================================================
@@ -476,6 +488,7 @@ async def analyze_candidates(
             db_result = persist_results(
                 db,
                 result,
+                job_id=job_id,
             )
 
             result["db"] = db_result
@@ -491,6 +504,8 @@ async def analyze_candidates(
         )
 
         result["db_error"] = str(exc)
+
+    result["skipped_files"] = skipped_files
 
     return result
 

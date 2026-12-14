@@ -214,6 +214,18 @@ def generate_all_summaries(
     temperature: float = DEFAULT_TEMPERATURE,
 ) -> List[Dict[str, Any]]:
     """Generate summaries for all candidates."""
+    # Probe Ollama once. On Windows a refused localhost connection takes ~4 s,
+    # so trying (and failing) per candidate made 100 resumes take ~7 minutes.
+    try:
+        ollama_up = requests.get(f"{ollama_url}/api/tags", timeout=3).ok
+    except requests.RequestException:
+        ollama_up = False
+    if not ollama_up:
+        logger.warning(f"Ollama not reachable at {ollama_url}; using template summaries for all candidates.")
+        for candidate in candidates:
+            candidate["ai_summary"] = _deterministic_summary_fallback(candidate, job_title)
+        return candidates
+
     for candidate in candidates:
         summary = generate_candidate_summary(
             candidate,

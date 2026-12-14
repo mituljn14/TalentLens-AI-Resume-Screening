@@ -680,14 +680,18 @@ class TestAPI:
         # Adjust import path
         sys.path.insert(0, str(BASE_DIR / "backend"))
         from main import app
-        return TestClient(app)
+        # Use the client as a context manager so the FastAPI lifespan runs
+        # (it creates the database tables).
+        with TestClient(app) as test_client:
+            yield test_client
 
     def test_health_endpoint(self, client):
         response = client.get("/api/health")
         assert response.status_code == 200
         data = response.json()
-        assert "status" in data
-        assert data["services"]["api"] == "ok"
+        assert data["status"] == "ok"
+        assert data["graph"] == "LangGraph"
+        assert "ocr" in data
 
     def test_analyze_missing_jd(self, client):
         """Test that missing JD returns 422."""
@@ -699,10 +703,11 @@ class TestAPI:
         assert response.status_code == 200
         assert response.json() == []
 
-    def test_list_candidates_empty(self, client):
-        response = client.get("/api/candidates")
+    def test_list_shortlist(self, client):
+        # /api/candidates was replaced by the persistent shortlist endpoint.
+        response = client.get("/api/shortlist")
         assert response.status_code == 200
-        assert response.json() == []
+        assert isinstance(response.json(), list)
 
     def test_job_not_found(self, client):
         response = client.get("/api/jobs/99999")
