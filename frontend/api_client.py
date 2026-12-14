@@ -441,6 +441,7 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
 
         # Report what actually happened to each file (text, OCR, or unreadable).
         by_file = {c.get("filename"): c for c in (payload.get("candidates") or [])} if isinstance(payload, dict) else {}
+        skipped = {f.get("filename"): f.get("reason") for f in (payload.get("skipped_files") or [])} if isinstance(payload, dict) else {}
         results = []
         total = len(files)
         success = failed = 0
@@ -449,7 +450,7 @@ def _team_upload_resumes(job_id: str, files: list[Any], progress_callback: Calla
             cand = by_file.get(filename) or {}
             ocr = cand.get("ocr") or {}
             if not cand:
-                status, message = "Failed", "Not returned by the pipeline (empty file?)."
+                status, message = "Failed", skipped.get(filename) or "Not returned by the pipeline (empty file?)."
             elif cand.get("parse_error"):
                 status, message = "Failed", str(cand["parse_error"])
             elif str(cand.get("input_source", "")).startswith("ocr"):

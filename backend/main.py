@@ -327,6 +327,7 @@ async def analyze_candidates(
     # ========================================================
 
     graph_resumes = []
+    skipped_files = []
 
     for upload in resumes:
 
@@ -340,15 +341,15 @@ async def analyze_candidates(
         ).suffix.lower()
 
         if extension not in SUPPORTED_EXTENSIONS:
-
-            raise HTTPException(
-                status_code=400,
-                detail=(
-                    f"Unsupported file: {filename}. "
-                    "Supported types: "
+            # Skip just this file; one bad file must not reject the whole batch.
+            skipped_files.append({
+                "filename": filename,
+                "reason": (
+                    f"Unsupported file type '{extension}'. Supported: "
                     + ", ".join(sorted(SUPPORTED_EXTENSIONS))
                 ),
-            )
+            })
+            continue
 
         content = await upload.read()
 
@@ -395,7 +396,8 @@ async def analyze_candidates(
 
         raise HTTPException(
             status_code=400,
-            detail="No valid resumes were uploaded.",
+            detail="No valid resumes were uploaded."
+            + (" " + "; ".join(f"{f['filename']}: {f['reason']}" for f in skipped_files) if skipped_files else ""),
         )
 
     # ========================================================
@@ -502,6 +504,8 @@ async def analyze_candidates(
         )
 
         result["db_error"] = str(exc)
+
+    result["skipped_files"] = skipped_files
 
     return result
 

@@ -78,9 +78,19 @@ normalised and validated, and if a module crashes or returns bad data, the built
 | 15 | Backend always created a new job per upload | Resumes uploaded from the dashboard landed under a different job than the one selected, so they never appeared in its rankings | `job_id` form field; dashboard sends the selected job; ranks recomputed per job |
 | 16 | Dashboard gave `/api/health` 2 s, but the health check waited ~4 s for an offline Ollama (Windows `localhost` IPv6 retry) | Team mode **silently fell back** to local keyword scoring with no OCR and no screening agent, and reported scanned images as "Success" | Health probe uses 127.0.0.1 with a 1 s timeout; dashboard waits ≥5 s; local fallback now reports image files as failed (OCR needs the backend) |
 | 17 | Dashboard start mode hard-coded to `mock`; `.env` not loaded before `DATA_SOURCE_MODE` was read | The integrated pipeline was never the default; uploads used simulated OCR | Start mode follows `DATA_SOURCE_MODE`; `.env` loaded first |
+| 19 | Backend accepted only PDF/TXT/images while the dashboard offers .docx/.md | One Word resume made the backend reject the **whole batch** | .docx (paragraphs + tables) and .md read; unsupported files skipped individually and reported per file |
 | 18 | DB had no place for projects, OCR info or interview questions | Dashboard deep-dive questions had no projects to use; pipeline questions were lost | `evaluations.details` JSON column, with an automatic migration for existing databases |
 
 ## 4. Results (100 resumes, latest run)
+
+**OCR (Tesseract 5.4.0, built-in OCR path; Vishwesh's package not yet in the repo):** all 20 scans/images read,
+mean word accuracy **98.64%**, character accuracy **99.58%**, skill recall after OCR **98.46%**, names and emails
+100% correct. By degradation: clean 99.6%, low contrast 100%, noise 99.0%, blur 98.8%, small font 99.6%,
+skewed 95.4% (weakest). With OCR working, ranking on all 100 resumes: Spearman **0.97**, pairwise order **99.95%**,
+NDCG@10 1.0. Pipeline time 1.26 s per resume (OCR included).
+
+The table below is from the earlier run without Tesseract.
+
 
 | Area | Result |
 |---|---|
@@ -104,10 +114,6 @@ normalised and validated, and if a module crashes or returns bad data, the built
 - **Privacy: Divya's LLM path is cloud-based.** If `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY`
   is set, candidate data (name, skills, projects, summary) is sent to that provider. This conflicts with
   the README's "100% local" claim, so the team should decide which way to go before the demo.
-- **OCR quality has not been measured yet.** Tesseract is not installed on the test machine. The 20 scans
-  were correctly routed to the OCR Agent and correctly flagged as unreadable without crashing, but
-  character and word accuracy, and skill recall after OCR, still need a run with Tesseract (ideally
-  through Vishwesh's package once it is pushed). The report fills those numbers in automatically.
 - **LLM-generated interview questions were not tested live.** No API key was configured, so all 100
   candidates used Divya's deterministic generator. Her LLM path, and the mapping of its output, still
   need one run with a key set (top 10 candidates only, by default).

@@ -1,19 +1,29 @@
 # TalentLens — Integration Test & Evaluation Report
 
-Generated 2026-12-14T15:02:54 · 100 resumes · Python 3.13.14 · Windows-10-10.0.19045-SP0
-Embedding model: `sentence-transformers/all-MiniLM-L6-v2` · OCR: {'external_module': None, 'vishwesh_agent': 'not_available', 'tesseract': 'not_available'} · Interview question sources: {'divya:fallback': 100}
+Generated 2026-12-14T15:13:28 · 100 resumes · Python 3.13.14 · Windows-10-10.0.19045-SP0
+Embedding model: `sentence-transformers/all-MiniLM-L6-v2` · OCR: {'external_module': None, 'vishwesh_agent': 'not_available', 'tesseract': 'ok'} · Interview question sources: {'divya:fallback': 100}
 
 ## 1. Data transfer between agents
 
 - Resumes in → candidates out: **100 → 100** (PASS)
 - Contract violations: **0**
 - Input-flow warnings: 0
-- Unreadable resumes (kept in output, flagged): 20
+- Unreadable resumes (kept in output, flagged): 0
 
 ## 2. OCR output quality
 
-- Scanned / image resumes: 20 (processed 0, failed 20)
-- OCR engine not available on this machine: OCR files were routed to the OCR Agent, returned a clear error, and were kept in the ranking as unreadable (no crash).
+- Scanned / image resumes: 20 (processed 20, failed 0)
+- Mean word accuracy: **98.64%** · char accuracy: **99.58%** · Tesseract confidence: 93.99
+- Skill recall after OCR: **98.46%** · name correct: 100.0% · email correct: 100.0%
+
+| Degradation | Mean word accuracy |
+|---|---|
+| blur | 98.79% |
+| clean | 99.6% |
+| low_contrast | 100.0% |
+| noise | 98.97% |
+| skew | 95.44% |
+| small | 99.58% |
 
 ## 3. Screening accuracy
 
@@ -25,40 +35,40 @@ Embedding model: `sentence-transformers/all-MiniLM-L6-v2` · OCR: {'external_mod
 ## 4. Matching scores and rankings
 
 - Final score = weighted sum of components: PASS (0 mismatches)
-- Spearman correlation, score vs. true relevance: **0.6222**
-- Cross-tier pairs ordered correctly: **82.0%**
+- Spearman correlation, score vs. true relevance: **0.9677**
+- Cross-tier pairs ordered correctly: **99.95%**
 - NDCG@10: **1.0**
-- Precision at 25 strong: **80.0%**
+- Precision at 25 strong: **96.0%**
 - Tier means strictly decreasing (strong > good > partial > irrelevant): PASS
 
 
-Excluding the 20 unreadable resumes (80 readable): Spearman **0.9683**, pairwise order **100.0%**, NDCG@10 **1.0**, precision@20 strong **100.0%**
+Excluding the 0 unreadable resumes (100 readable): Spearman **0.9677**, pairwise order **99.95%**, NDCG@10 **1.0**, precision@25 strong **96.0%**
 
 | Tier | Mean final score | Range |
 |---|---|---|
-| strong | 70.25 | [0.0, 90.78] |
-| good | 59.33 | [0.0, 79.46] |
-| partial | 44.67 | [0.0, 62.99] |
-| irrelevant | 30.63 | [0.0, 41.0] |
+| strong | 87.38 | [79.01, 90.85] |
+| good | 74.16 | [68.9, 79.46] |
+| partial | 55.83 | [47.25, 62.99] |
+| irrelevant | 38.23 | [35.73, 41.0] |
 
 Top 10 by tier: strong, strong, strong, strong, strong, strong, strong, strong, strong, strong
 
 ## 5. Interview question relevance
 
 - Valid structured output: 100 candidates; all four categories present: **100.0%**
-- Mean questions per candidate: 12.7
+- Mean questions per candidate: 13.0
 - Missing required skills covered by skill-gap questions: **100.0%**
 - Technical questions that name one of the candidate's skills: **100.0%**
 - Project/experience questions that name the candidate's own project, employer or role: **75.0%**
-- Questions mentioning the job title or a JD skill: 83.0%
-- Distinct question sets (personalisation): 72/100
+- Questions mentioning the job title or a JD skill: 82.01%
+- Distinct question sets (personalisation): 87/100
 
-Sample (`resume_070_sofia_menon.txt`, rank 21, missing ['Docker']):
+Sample (`resume_049_vikram_rao.pdf`, rank 20, missing ['SQL']):
 
 - **technical**
   - In 'Document QA Bot' you used Python. What was the hardest technical decision involving Python, and what alternatives did you consider?
-  - As Data Scientist at Freshworks, how exactly did you use Machine Learning, and what would you improve in that work today?
-  - As Machine Learning Engineer at Accenture, how exactly did you use NLP, and what would you improve in that work today?
+  - As - Wrote SQL queries to build feature tables, how exactly did you use Machine Learning, and what would you improve in that work today?
+  - Walk us through a production problem you solved using NLP. What trade-offs did you make?
   - How would you combine Python and Machine Learning to build a key component of a AI/ML Engineer system?
   - How do you test, debug and monitor the systems you build as a AI/ML Engineer?
 - **hr_behavioral**
@@ -66,33 +76,30 @@ Sample (`resume_070_sofia_menon.txt`, rank 21, missing ['Docker']):
   - Describe a situation where a project did not go as planned. What did you do, and what was the outcome?
   - How do you collaborate with cross-functional teammates (PM/design/QA) when building features for a AI/ML Engineer team?
 - **project_experience**
-  - In your project "Fake News Detector", what was your specific contribution, what technical challenge did you face, and how did you measure success?
   - In your project "Document QA Bot", what was your specific contribution, what technical challenge did you face, and how did you measure success?
   - If you had to extend one of your past projects for a production AI/ML Engineer use case, what would you improve first (reliability, scalability, security, or UX) and why?
 - **skill_gap**
-  - Can you explain the fundamentals of Docker and where you have used it (or how you would apply it) for a AI/ML Engineer role?
-  - How would you use AWS to solve a real problem in a AI/ML Engineer project? Walk through your approach and trade-offs.
-  - Imagine a production issue involving Kubernetes in a AI/ML Engineer system. How would you debug, fix, and prevent it from recurring?
+  - Can you explain the fundamentals of SQL and where you have used it (or how you would apply it) for a AI/ML Engineer role?
 - **supplemented_from_template**
   - technical
 
 ## 6. Performance
 
-- Total pipeline time: **57.64 s** (0.576 s per resume)
+- Total pipeline time: **126.29 s** (1.263 s per resume)
 
 | Stage | Seconds |
 |---|---|
-| resume_parser | 1.429 |
+| resume_parser | 71.139 |
 | section_detector | 0.009 |
-| information_extractor | 0.02 |
-| jd_processor | 0.035 |
-| bge_m3_embeddings | 35.892 |
-| semantic_similarity | 0.016 |
-| skill_matcher | 0.082 |
-| experience_matcher | 9.976 |
-| deterministic_scorer | 0.003 |
-| ranker | 0.002 |
-| candidate_summary_llm | 4.112 |
-| interview_questions | 1.984 |
-| recruitment_report_llm | 4.079 |
-| final_output | 0.002 |
+| information_extractor | 0.024 |
+| jd_processor | 0.05 |
+| bge_m3_embeddings | 38.02 |
+| semantic_similarity | 0.006 |
+| skill_matcher | 0.034 |
+| experience_matcher | 6.566 |
+| deterministic_scorer | 0.001 |
+| ranker | 0.0 |
+| candidate_summary_llm | 4.089 |
+| interview_questions | 2.302 |
+| recruitment_report_llm | 4.048 |
+| final_output | 0.003 |

@@ -299,7 +299,7 @@ def test_api_accepts_image_uploads(stub_ocr, monkeypatch, tmp_path):
         bad = client.post(
             "/api/analyze",
             data={"job_title": "ML Engineer", "job_description": JD},
-            files=[("resumes", ("cv.docx", b"x", "application/octet-stream"))],
+            files=[("resumes", ("cv.xyz", b"x", "application/octet-stream"))],
         )
         assert bad.status_code == 400
 
@@ -473,3 +473,55 @@ def test_dashboard_team_mapping_gets_pipeline_data(tmp_path, monkeypatch):
     assert ui["projects"] == ["Resume Ranker"]
     assert ui["interview_kit"]["sections"]["project_deep_dive"]
     assert "NLP" in ui["missing_skills"]
+
+
+# ─── Word / Markdown resumes and mixed batches ────────────────────────────────
+
+def _docx_bytes(text: str, as_table: bool = False) -> bytes:
+    import docx
+    doc = docx.Document()
+    lines = text.splitlines()
+    if as_table:  # two-column template: header lines left, the rest right
+        table = doc.add_table(rows=1, cols=2)
+        table.rows[0].cells[0].text = "\n".join(lines[:2])
+        table.rows[0].cells[1].text = "\n".join(lines[2:])
+    else:
+        for line in lines:
+            doc.add_paragraph(line)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize("as_table", [False, True])
+def test_docx_resume_is_read(as_table):
+    r = resume_input.load_resume("cv.docx", _docx_bytes(RESUME_TEXT, as_table))
+    assert r["error"] is None and r["input_source"] == "docx"
+    assert "Machine Learning Engineer" in r["raw_text"] and "Zoho" in r["raw_text"]
+
+
+def test_markdown_resume_is_read():
+    r = resume_input.load_resume("cv.md", RESUME_TEXT.encode())
+    assert r["error"] is None and "Resume Ranker" in r["raw_text"]
+
+
+def test_api_skips_unsupported_file_but_keeps_batch(stub_ocr, monkeypatch, tmp_path):
+    from fastapi.testclient import TestClient
+    import backend.main as api
+
+    monkeypatch.setattr(api, "UPLOADS_DIR", tmp_path)
+    monkeypatch.setattr(api, "persist_results", lambda db, result, job_id=None: {"stored": True})
+    with TestClient(api.app) as client:
+        resp = client.post(
+            "/api/analyze",
+            data={"job_title": "ML Engineer", "job_description": JD},
+            files=[
+                ("resumes", ("asha.docx", _docx_bytes(RESUME_TEXT), "application/octet-stream")),
+                ("resumes", ("notes.md", RESUME_TEXT.encode(), "text/markdown")),
+                ("resumes", ("virus.exe", b"MZ", "application/octet-stream")),
+            ],
+        )
+        assert resp.status_code == 200, resp.text
+        body = resp.json()
+        assert {c["filename"] for c in body["candidates"]} == {"asha.docx", "notes.md"}
+        assert body["skipped_files"][0]["filename"] == "virus.exe"
