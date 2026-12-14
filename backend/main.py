@@ -202,9 +202,15 @@ async def health():
     try:
         import requests
 
+        import os
+
+        # 127.0.0.1 instead of "localhost": on Windows a refused "localhost"
+        # connection first tries IPv6 and takes ~4 s, which made /api/health
+        # slower than the dashboard's health-check timeout.
+        ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").replace("://localhost", "://127.0.0.1")
         response = requests.get(
-            "http://localhost:11434/api/tags",
-            timeout=3,
+            f"{ollama_url}/api/tags",
+            timeout=1,
         )
 
         if response.ok:
@@ -250,6 +256,9 @@ async def analyze_candidates(
     experience_weight: float = Form(0.10),
 
     shortlist_size: int = Form(5),
+
+    # Optional: store results under an existing job (HR dashboard "team" mode)
+    job_id: int | None = Form(None),
 ):
 
     # --------------------------------------------------------
@@ -477,6 +486,7 @@ async def analyze_candidates(
             db_result = persist_results(
                 db,
                 result,
+                job_id=job_id,
             )
 
             result["db"] = db_result

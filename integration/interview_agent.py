@@ -11,7 +11,9 @@ Which generator runs
 1. If ``INTERVIEW_AGENT_MODULE`` names an importable module, its
    ``generate_questions(candidate: dict, jd: dict) -> dict`` is used. This is
    the plug-in point for the team's Interview Question Generation Agent.
-2. Otherwise the local Ollama LLM is asked for JSON output, for the top
+2. Otherwise Divya's Interview Question Generation Agent
+   (frontend/interview_generator.py, via integration/divya_interview_adapter.py)
+   is used. Set INTERVIEW_AGENT=builtin to use the local Ollama generator for the top
    ``INTERVIEW_LLM_TOP_N`` ranked candidates (default 10, to keep large
    batches fast).
 3. Any candidate not covered by 1/2, or any failure, uses a deterministic
@@ -66,7 +68,7 @@ def _clean_list(value: Any) -> List[str]:
         q = re.sub(r"^\s*(?:\d+[.)]|[-*•])\s*", "", str(q)).strip()
         if q and q.lower() not in seen:
             seen.add(q.lower())
-            out.append(q if q.endswith("?") else q.rstrip(".") + "?")
+            out.append(q)  # keep the agent's own punctuation (imperatives end with ".")
     return out[:MAX_PER_CATEGORY]
 
 
@@ -228,15 +230,53 @@ def _ollama_reachable() -> bool:
 
 # ─── Public API ───────────────────────────────────────────────────────────────
 
+def _divya_questions(candidate: Dict[str, Any], jd: Dict[str, Any], use_llm: bool) -> Optional[Dict[str, Any]]:
+    """Divya's Interview Question Generation Agent, mapped onto the contract."""
+    from integration import divya_interview_adapter as adapter
+
+    module = adapter.load_module()
+    if module is None:
+        return None
+    mapped = adapter.generate(module, candidate, jd, use_llm=use_llm)
+    if mapped is None:
+        return None
+    kit = mapped.pop("kit")
+    result = normalise(mapped, source=f"divya:{kit.get('source', 'unknown')}")
+    # Her agent asks technical questions about skill gaps. When every technical
+    # question is a gap question, add questions on the candidate's own skills
+    # from the template so the "technical" category is never empty.
+    supplemented = []
+    template = None
+    for cat in INTERVIEW_CATEGORIES:
+        if not result[cat]:
+            template = template or template_questions(candidate, jd)
+            result[cat] = template[cat]
+            supplemented.append(cat)
+    result["supplemented_from_template"] = supplemented
+    result["kit"] = kit
+    return result
+
+
+def _agent_choice() -> str:
+    """INTERVIEW_AGENT: 'divya' (default, the team's agent) or 'builtin'."""
+    return os.getenv("INTERVIEW_AGENT", "divya").strip().lower()
+
+
 def generate_questions(candidate: Dict[str, Any], jd: Dict[str, Any], use_llm: bool = True) -> Dict[str, Any]:
-    """Questions for one candidate. Never raises; always returns a valid structure."""
+    """Questions for one candidate. Never raises; always returns a valid structure.
+
+    Order: INTERVIEW_AGENT_MODULE (explicit plug-in) -> Divya's agent -> local
+    Ollama -> deterministic template.
+    """
     external = os.getenv("INTERVIEW_AGENT_MODULE")
     result: Optional[Dict[str, Any]] = None
     try:
         if external:
             module = importlib.import_module(external)
             result = normalise(module.generate_questions(candidate, jd), source=f"external:{external}")
-        elif use_llm:
+        elif _agent_choice() == "divya":
+            result = _divya_questions(candidate, jd, use_llm=use_llm)
+        if result is None and not external and use_llm and _agent_choice() != "divya":
             result = _ollama_questions(candidate, jd)
     except Exception:
         logger.exception(f"Interview agent failed for '{candidate.get('filename')}'; using template.")
@@ -248,10 +288,18 @@ def generate_questions(candidate: Dict[str, Any], jd: Dict[str, Any], use_llm: b
 
 
 def generate_all_questions(candidates: List[Dict[str, Any]], jd: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Attach ``interview_questions`` to every ranked candidate."""
+    """Attach ``interview_questions`` to every ranked candidate.
+
+    Only the top INTERVIEW_LLM_TOP_N candidates may use an LLM (Divya's API
+    model or local Ollama); the rest use deterministic generators so a
+    100-resume batch stays fast and does not send every resume to an LLM.
+    """
     top_n = int(os.getenv("INTERVIEW_LLM_TOP_N", "10"))
     llm_enabled = os.getenv("INTERVIEW_USE_LLM", "1") != "0" and not os.getenv("INTERVIEW_AGENT_MODULE")
-    llm_ok = llm_enabled and _ollama_reachable()
+    if _agent_choice() == "divya":
+        llm_ok = llm_enabled  # Divya's agent decides by itself whether an API key is configured
+    else:
+        llm_ok = llm_enabled and _ollama_reachable()
     for c in candidates:
         rank = c.get("rank") or 10**9
         c["interview_questions"] = generate_questions(c, jd, use_llm=llm_ok and rank <= top_n)

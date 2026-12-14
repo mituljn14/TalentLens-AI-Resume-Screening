@@ -7,13 +7,16 @@ always follows ``integration.contracts.OCRResult``.
 
 Which OCR engine runs
 ---------------------
-1. If the environment variable ``OCR_AGENT_MODULE`` names an importable module
-   (e.g. ``agents.ocr_agent``), its ``extract_text(content: bytes, filename: str)``
-   function is used. It may return a ``str`` or an OCRResult-shaped ``dict``.
-   This is the plug-in point for the team's OCR Agent.
-2. Otherwise the built-in Tesseract path below runs (pytesseract + Pillow,
+1. If the environment variable ``OCR_AGENT_MODULE`` names an importable module,
+   its ``extract_text(content: bytes, filename: str)`` function is used. It may
+   return a ``str`` or an OCRResult-shaped ``dict``.
+2. Otherwise Vishwesh's OCR Agent (``ocr_agent_v2/ocr_agent``, class
+   ``OCRAgent``) is used when its package is present. Its result
+   (``status, raw_text, average_confidence, page_count, warnings, error``) is
+   mapped onto OCRResult. Set ``OCR_ENGINE=builtin`` to skip it.
+3. Otherwise the built-in Tesseract path below runs (pytesseract + Pillow,
    with grayscale / upscale / contrast / denoise / deskew preprocessing).
-3. If Tesseract is not installed, an OCRResult with ``error`` set is returned
+4. If Tesseract is not installed, an OCRResult with ``error`` set is returned
    and the pipeline continues; the candidate is reported as unreadable.
 
 The OCR step only returns raw text. Parsing it into fields is done downstream
@@ -40,6 +43,46 @@ _WINDOWS_TESSERACT_PATHS = (
 
 _tesseract_checked = False
 _tesseract_ok = False
+
+
+VISHWESH_DIR = Path(__file__).resolve().parent.parent / "ocr_agent_v2"
+_vishwesh_agent = None
+_vishwesh_checked = False
+
+
+def vishwesh_agent():
+    """Return a cached ``OCRAgent`` from Vishwesh's package, or None if unavailable."""
+    global _vishwesh_agent, _vishwesh_checked
+    if _vishwesh_checked:
+        return _vishwesh_agent
+    _vishwesh_checked = True
+    if os.getenv("OCR_ENGINE", "").strip().lower() == "builtin":
+        return None
+    import sys
+    if VISHWESH_DIR.is_dir() and str(VISHWESH_DIR) not in sys.path:
+        sys.path.insert(0, str(VISHWESH_DIR))
+    try:
+        from ocr_agent import OCRAgent  # Vishwesh's package (top-level name, not this module)
+        _vishwesh_agent = OCRAgent(tesseract_cmd=os.getenv("TESSERACT_CMD") or None)
+    except Exception as exc:
+        logger.warning(f"Vishwesh's OCR Agent not available ({exc}); using built-in Tesseract OCR.")
+        _vishwesh_agent = None
+    return _vishwesh_agent
+
+
+def _from_vishwesh(out: Dict[str, Any]) -> Dict[str, Any]:
+    """Map Vishwesh's OCR result schema onto OCRResult."""
+    ok = out.get("status") == "success" and (out.get("raw_text") or "").strip()
+    conf = out.get("average_confidence")
+    result = _result(
+        text=(out.get("raw_text") or "") if ok else "",
+        confidence=float(conf) if isinstance(conf, (int, float)) else None,
+        pages=int(out.get("page_count") or 0),
+        engine="vishwesh_ocr_agent",
+        error=None if ok else (out.get("error") or "OCR found no readable text"),
+    )
+    result["warnings"] = list(out.get("warnings") or [])
+    return result
 
 
 def _result(text: str = "", confidence: Optional[float] = None, pages: int = 0,
@@ -84,6 +127,7 @@ def ocr_status() -> Dict[str, Any]:
     external = os.getenv("OCR_AGENT_MODULE")
     return {
         "external_module": external or None,
+        "vishwesh_agent": "ok" if vishwesh_agent() is not None else "not_available",
         "tesseract": "ok" if tesseract_available() else "not_available",
     }
 
@@ -218,10 +262,13 @@ def run_ocr(content: bytes, filename: str) -> Dict[str, Any]:
     try:
         if external:
             return _run_external(external, content, filename)
+        agent = vishwesh_agent()
+        if agent is not None:
+            return _from_vishwesh(agent.extract_from_bytes(content, file_name=filename))
         if not tesseract_available():
             return _result(error="OCR unavailable: Tesseract is not installed (set TESSERACT_CMD)")
         return _run_tesseract(content, filename)
     except Exception as exc:
         logger.exception(f"OCR failed for '{filename}'")
-        return _result(engine=f"external:{external}" if external else "tesseract",
+        return _result(engine=f"external:{external}" if external else ("vishwesh_ocr_agent" if _vishwesh_agent else "tesseract"),
                        error=f"OCR failed: {exc}")
