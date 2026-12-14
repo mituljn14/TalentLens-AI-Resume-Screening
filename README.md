@@ -458,7 +458,14 @@ API output now also carries `input_source`, `ocr` (engine, confidence, pages, er
 `TESSERACT_CMD`). Without it, scanned resumes are flagged as unreadable instead of
 crashing the batch.
 
-**Plugging in a team module**: set `OCR_AGENT_MODULE` to a module exposing
+**Team modules in use**:
+- *Interview questions:* Divya's agent (`frontend/interview_generator.py`) generates them in the pipeline
+  through `integration/divya_interview_adapter.py`. Set `INTERVIEW_AGENT=builtin` for the local generator instead.
+- *OCR:* Vishwesh's `OCRAgent` (`ocr_agent_v2/ocr_agent`) is used automatically once its package is in the repo.
+- *HR dashboard:* `streamlit run frontend/app.py` with `DATA_SOURCE_MODE=team` and the backend running.
+  Uploads then go through the whole pipeline and are stored under the selected job.
+
+**Plugging in another module**: set `OCR_AGENT_MODULE` to a module exposing
 `extract_text(content: bytes, filename: str) -> str | dict`, or
 `INTERVIEW_AGENT_MODULE` to a module exposing
 `generate_questions(candidate: dict, jd: dict) -> dict`. Output is normalised and

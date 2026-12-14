@@ -195,8 +195,8 @@ def test_external_interview_module_output_is_normalised(monkeypatch):
     monkeypatch.setenv("INTERVIEW_AGENT_MODULE", "divya_agent")
     q = interview_agent.generate_questions(_screened_candidate(), {"job_title": "ML Engineer"})
     assert q["source"] == "external:divya_agent"
-    assert q["technical"] == ["Explain PyTorch autograd?"]
-    assert q["project_experience"] == ["Describe Resume Ranker?"]
+    assert q["technical"] == ["Explain PyTorch autograd"]
+    assert q["project_experience"] == ["Describe Resume Ranker"]
     assert contracts.validate_interview_questions(q) == []
 
 
@@ -218,7 +218,7 @@ def test_llm_json_is_parsed_and_gaps_filled(monkeypatch):
     monkeypatch.setattr(interview_agent.requests, "post", lambda *a, **k: Resp())
     q = interview_agent._ollama_questions(_screened_candidate(), {"job_title": "ML Engineer"})
     assert q["source"] == "ollama"
-    assert q["technical"] == ["Q1?"]
+    assert q["technical"] == ["Q1"]
     assert q["project_experience"]  # filled from template
     assert contracts.validate_interview_questions(q) == []
 
@@ -347,3 +347,129 @@ def test_experience_parses_every_job_with_dates():
 def test_graduation_year_is_full_year():
     from core.legacy.information_extractor import _extract_education
     assert _extract_education("B.Tech Computer Science\nIIT Bombay, 2021")[0]["graduation_year"] == 2021
+
+
+# ─── Teammates' modules: Divya (interview kit) and Vishwesh (OCR Agent) ──────
+
+def test_divya_agent_is_default_and_mapped_to_contract(monkeypatch):
+    monkeypatch.delenv("INTERVIEW_AGENT", raising=False)
+    for key in ("OPENAI_API_KEY", "GROQ_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    cand = _screened_candidate()
+    q = interview_agent.generate_questions(cand, {"job_title": "ML Engineer", "required_skills": ["Python", "NLP", "Docker"]})
+    assert q["source"] == "divya:fallback"
+    assert contracts.validate_interview_questions(q) == []
+    # Her skill-gap technical questions land in skill_gap
+    gap = " ".join(q["skill_gap"])
+    assert "NLP" in gap and "Docker" in gap
+    # Her project deep-dive uses the candidate's real project
+    assert "Resume Ranker" in " ".join(q["project_experience"])
+    # Her full kit (difficulty, key points) is kept for the dashboard
+    kit = q["kit"]
+    assert kit["sections"]["technical"][0]["evaluation_key_points"]
+    assert q["supplemented_from_template"] == ["technical"]
+
+
+def test_builtin_interview_agent_still_selectable(monkeypatch):
+    monkeypatch.setenv("INTERVIEW_AGENT", "builtin")
+    q = interview_agent.generate_questions(_screened_candidate(), {"job_title": "ML Engineer"}, use_llm=False)
+    assert q["source"] == "template"
+
+
+def _vishwesh_stub(monkeypatch, result):
+    """Install a fake 'ocr_agent' package that follows Vishwesh's documented API."""
+    pkg = types.ModuleType("ocr_agent")
+
+    class OCRAgent:
+        def __init__(self, tesseract_cmd=None, dpi=300):
+            pass
+
+        def extract_from_bytes(self, content, file_name="upload"):
+            return dict(result, file_name=file_name)
+
+    pkg.OCRAgent = OCRAgent
+    monkeypatch.setitem(sys.modules, "ocr_agent", pkg)
+    monkeypatch.setattr(ocr_agent, "_vishwesh_checked", False)
+    monkeypatch.setattr(ocr_agent, "_vishwesh_agent", None)
+
+
+def test_vishwesh_ocr_agent_result_is_mapped(monkeypatch):
+    _vishwesh_stub(monkeypatch, {
+        "status": "success", "page_count": 2, "average_confidence": 91.4, "word_count": 40,
+        "raw_text": RESUME_TEXT, "pages": [], "warnings": ["page 2 low contrast"], "error": None,
+    })
+    out = ocr_agent.run_ocr(b"img", "scan.png")
+    assert out["engine"] == "vishwesh_ocr_agent"
+    assert out["text"] == RESUME_TEXT and out["confidence"] == 91.4 and out["pages"] == 2
+    assert out["warnings"] == ["page 2 low contrast"]
+    assert contracts.validate_ocr_result(out) == []
+
+
+def test_vishwesh_ocr_agent_error_is_mapped(monkeypatch):
+    _vishwesh_stub(monkeypatch, {
+        "status": "error", "page_count": 0, "average_confidence": 0.0, "word_count": 0,
+        "raw_text": "partial", "pages": [], "warnings": [], "error": "Corrupted PDF",
+    })
+    out = ocr_agent.run_ocr(b"x", "bad.pdf")
+    assert out["error"] == "Corrupted PDF" and out["text"] == ""
+
+
+# ─── Backend -> database -> HR dashboard ─────────────────────────────────────
+
+def _db_session(tmp_path, monkeypatch):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    import database.models as models
+    engine = create_engine(f"sqlite:///{tmp_path}/t.db", connect_args={"check_same_thread": False})
+    monkeypatch.setattr(models, "engine", engine)
+    models.init_db()
+    return models, sessionmaker(bind=engine)()
+
+
+def _final_output():
+    from core.graph import build_graph
+    return build_graph().invoke({
+        "resumes": [{"filename": "asha.txt", "content": RESUME_TEXT.encode()}],
+        "job_title": "ML Engineer", "job_description": JD,
+    })["final_output"]
+
+
+def test_persist_results_stores_real_scores_names_and_details(tmp_path, monkeypatch):
+    models, db = _db_session(tmp_path, monkeypatch)
+    out = _final_output()
+    saved = models.persist_results(db, out)
+    job = models.get_job_with_candidates(db, saved["job_id"])
+    assert job["job_title"] == "ML Engineer"          # was "Unknown Position"
+    assert job["required_skills"]                     # was []
+    c = job["candidates"][0]
+    expected = out["candidates"][0]
+    assert c["name"] == "Asha Verma"                  # was None
+    assert c["scores"]["final"] == expected["scores"]["final"] > 0   # was 0
+    assert c["matched_required_skills"] == expected["skills"]["matched_required"]
+    assert c["summary"]                               # was None
+    assert c["projects"][0]["name"] == "Resume Ranker"
+    assert c["interview_questions"]["skill_gap"]
+
+
+def test_persist_results_attaches_to_selected_job(tmp_path, monkeypatch):
+    models, db = _db_session(tmp_path, monkeypatch)
+    job = models.save_job(db, {"job_title": "Dashboard job", "jd_text": JD})
+    db.commit()
+    saved = models.persist_results(db, _final_output(), job_id=job.id)
+    assert saved["job_id"] == job.id
+    assert len(models.get_jobs(db)) == 1
+
+
+def test_dashboard_team_mapping_gets_pipeline_data(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "frontend"))
+    import api_client
+    models, db = _db_session(tmp_path, monkeypatch)
+    saved = models.persist_results(db, _final_output())
+    job = models.get_job_with_candidates(db, saved["job_id"])
+    ui_job = api_client._team_job_to_ui(job)
+    ui = api_client._team_candidate_to_ui(job["candidates"][0], ui_job, 1)
+    assert ui["name"] == "Asha Verma"
+    assert ui["overall_score"] > 0
+    assert ui["projects"] == ["Resume Ranker"]
+    assert ui["interview_kit"]["sections"]["project_deep_dive"]
+    assert "NLP" in ui["missing_skills"]

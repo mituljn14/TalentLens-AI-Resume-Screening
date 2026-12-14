@@ -1,16 +1,17 @@
 {
   "meta": {
-    "generated_at": "2026-12-11T19:17:50",
+    "generated_at": "2026-12-14T15:02:54",
     "resumes": 100,
     "python": "3.13.14",
     "platform": "Windows-10-10.0.19045-SP0",
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
     "ocr": {
       "external_module": null,
+      "vishwesh_agent": "not_available",
       "tesseract": "not_available"
     },
     "interview_source_counts": {
-      "template": 100
+      "divya:fallback": 100
     }
   },
   "data_transfer": {
@@ -394,34 +395,34 @@
   "interview_questions": {
     "candidates_with_valid_output": 100,
     "all_four_categories_present": 100.0,
-    "mean_questions_per_candidate": 13.12,
+    "mean_questions_per_candidate": 12.7,
     "missing_skill_coverage": 100.0,
     "technical_mentions_candidate_skill": 100.0,
-    "project_questions_reference_resume": 100.0,
-    "questions_mentioning_job_title_or_skill": 61.04,
-    "unique_question_sets": "81/100",
+    "project_questions_reference_resume": 75.0,
+    "questions_mentioning_job_title_or_skill": 83.0,
+    "unique_question_sets": "72/100",
     "sources": {
-      "template": 100
+      "divya:fallback": 100
     }
   },
   "performance": {
-    "total_seconds": 43.43,
-    "seconds_per_resume": 0.434,
+    "total_seconds": 57.64,
+    "seconds_per_resume": 0.576,
     "stage_seconds": {
-      "resume_parser": 1.092,
+      "resume_parser": 1.429,
       "section_detector": 0.009,
       "information_extractor": 0.02,
-      "jd_processor": 0.034,
-      "bge_m3_embeddings": 23.447,
-      "semantic_similarity": 0.008,
-      "skill_matcher": 0.073,
-      "experience_matcher": 6.587,
-      "deterministic_scorer": 0.001,
-      "ranker": 0.0,
-      "candidate_summary_llm": 4.073,
-      "interview_questions": 4.025,
-      "recruitment_report_llm": 4.054,
-      "final_output": 0.004
+      "jd_processor": 0.035,
+      "bge_m3_embeddings": 35.892,
+      "semantic_similarity": 0.016,
+      "skill_matcher": 0.082,
+      "experience_matcher": 9.976,
+      "deterministic_scorer": 0.003,
+      "ranker": 0.002,
+      "candidate_summary_llm": 4.112,
+      "interview_questions": 1.984,
+      "recruitment_report_llm": 4.079,
+      "final_output": 0.002
     }
   },
   "sample_interview_questions": {
@@ -439,22 +440,136 @@
         "How do you test, debug and monitor the systems you build as a AI/ML Engineer?"
       ],
       "hr_behavioral": [
-        "Why are you interested in the AI/ML Engineer position, and what do you want to learn in your next role?",
-        "Tell us about a time you disagreed with a teammate on a technical decision. How was it resolved?",
-        "Describe a deadline you were at risk of missing. What did you do?",
-        "How do you explain a complex technical result to non-technical stakeholders?"
+        "Tell me about a time you had to learn a new skill quickly to deliver on a project. How does that prepare you for this AI/ML Engineer role?",
+        "Describe a situation where a project did not go as planned. What did you do, and what was the outcome?",
+        "How do you collaborate with cross-functional teammates (PM/design/QA) when building features for a AI/ML Engineer team?"
       ],
       "project_experience": [
-        "In your project 'Fake News Detector', what was your exact contribution and what would you do differently now?",
-        "In your project 'Document QA Bot', what was your exact contribution and what would you do differently now?",
-        "As Machine Learning Engineer at Accenture, which result are you most proud of, and how did you measure its impact?",
-        "As Data Scientist at Freshworks, which result are you most proud of, and how did you measure its impact?"
+        "In your project \"Fake News Detector\", what was your specific contribution, what technical challenge did you face, and how did you measure success?",
+        "In your project \"Document QA Bot\", what was your specific contribution, what technical challenge did you face, and how did you measure success?",
+        "If you had to extend one of your past projects for a production AI/ML Engineer use case, what would you improve first (reliability, scalability, security, or UX) and why?"
       ],
       "skill_gap": [
-        "The role requires Docker, which is not listed on your resume. What is your exposure to it, and how would you get productive with it in the first month?",
-        "AWS is a plus for this team. Have you worked with anything similar?"
+        "Can you explain the fundamentals of Docker and where you have used it (or how you would apply it) for a AI/ML Engineer role?",
+        "How would you use AWS to solve a real problem in a AI/ML Engineer project? Walk through your approach and trade-offs.",
+        "Imagine a production issue involving Kubernetes in a AI/ML Engineer system. How would you debug, fix, and prevent it from recurring?"
       ],
-      "source": "template"
+      "source": "divya:fallback",
+      "supplemented_from_template": [
+        "technical"
+      ],
+      "kit": {
+        "job_id": null,
+        "candidate_id": "0195ac440329b78cd6f096e5b55bbc3a4fd57f5013ca3890354a759602df9768",
+        "candidate_name": "Sofia Menon",
+        "job_title": "AI/ML Engineer",
+        "source": "fallback",
+        "provider": "none",
+        "model": null,
+        "sections": {
+          "technical": [
+            {
+              "question": "Can you explain the fundamentals of Docker and where you have used it (or how you would apply it) for a AI/ML Engineer role?",
+              "difficulty": "Easy",
+              "focus_area": "Skill gap: Docker",
+              "evaluation_key_points": [
+                "Demonstrates clear understanding of Docker concepts.",
+                "Gives concrete examples or a realistic implementation plan.",
+                "Explains trade-offs, constraints, or validation steps.",
+                "Connects the answer to the job's requirements."
+              ]
+            },
+            {
+              "question": "How would you use AWS to solve a real problem in a AI/ML Engineer project? Walk through your approach and trade-offs.",
+              "difficulty": "Medium",
+              "focus_area": "Skill gap: AWS",
+              "evaluation_key_points": [
+                "Demonstrates clear understanding of AWS concepts.",
+                "Gives concrete examples or a realistic implementation plan.",
+                "Explains trade-offs, constraints, or validation steps.",
+                "Connects the answer to the job's requirements."
+              ]
+            },
+            {
+              "question": "Imagine a production issue involving Kubernetes in a AI/ML Engineer system. How would you debug, fix, and prevent it from recurring?",
+              "difficulty": "Hard",
+              "focus_area": "Skill gap: Kubernetes",
+              "evaluation_key_points": [
+                "Demonstrates clear understanding of Kubernetes concepts.",
+                "Gives concrete examples or a realistic implementation plan.",
+                "Explains trade-offs, constraints, or validation steps.",
+                "Connects the answer to the job's requirements."
+              ]
+            }
+          ],
+          "project_deep_dive": [
+            {
+              "question": "In your project \"Fake News Detector\", what was your specific contribution, what technical challenge did you face, and how did you measure success?",
+              "difficulty": "Easy",
+              "focus_area": "Project ownership and impact",
+              "evaluation_key_points": [
+                "Clearly explains personal ownership vs team contribution.",
+                "Describes technical decisions and problem-solving approach.",
+                "Provides measurable outcomes (latency, accuracy, adoption, cost, etc.).",
+                "Relates lessons learned to the AI/ML Engineer role."
+              ]
+            },
+            {
+              "question": "In your project \"Document QA Bot\", what was your specific contribution, what technical challenge did you face, and how did you measure success?",
+              "difficulty": "Medium",
+              "focus_area": "Project ownership and impact",
+              "evaluation_key_points": [
+                "Clearly explains personal ownership vs team contribution.",
+                "Describes technical decisions and problem-solving approach.",
+                "Provides measurable outcomes (latency, accuracy, adoption, cost, etc.).",
+                "Relates lessons learned to the AI/ML Engineer role."
+              ]
+            },
+            {
+              "question": "If you had to extend one of your past projects for a production AI/ML Engineer use case, what would you improve first (reliability, scalability, security, or UX) and why?",
+              "difficulty": "Medium",
+              "focus_area": "Production thinking",
+              "evaluation_key_points": [
+                "Shows prioritization and production mindset.",
+                "Considers trade-offs and risk.",
+                "Gives practical next steps."
+              ]
+            }
+          ],
+          "behavioral": [
+            {
+              "question": "Tell me about a time you had to learn a new skill quickly to deliver on a project. How does that prepare you for this AI/ML Engineer role?",
+              "difficulty": "Easy",
+              "focus_area": "Learning agility",
+              "evaluation_key_points": [
+                "Shows structured learning approach.",
+                "Demonstrates adaptability and ownership.",
+                "Connects learning to job requirements."
+              ]
+            },
+            {
+              "question": "Describe a situation where a project did not go as planned. What did you do, and what was the outcome?",
+              "difficulty": "Medium",
+              "focus_area": "Problem solving and ownership",
+              "evaluation_key_points": [
+                "Uses a clear STAR-style response.",
+                "Takes accountability and shows problem-solving.",
+                "Shares measurable outcome and lessons learned."
+              ]
+            },
+            {
+              "question": "How do you collaborate with cross-functional teammates (PM/design/QA) when building features for a AI/ML Engineer team?",
+              "difficulty": "Medium",
+              "focus_area": "Communication / collaboration",
+              "evaluation_key_points": [
+                "Communicates clearly and empathetically.",
+                "Tailors message to audience.",
+                "Shows positive team or stakeholder outcome."
+              ]
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -14,31 +14,45 @@ with raw numbers in `reports/results.json` and per-candidate rows in `reports/ca
 | Handoff | Where | Data format |
 |---|---|---|
 | Upload → resume input flow | `integration/resume_input.py` | `.txt`, text PDF, scanned PDF, `.png/.jpg/.tif/.bmp/.webp` |
-| Input flow → **OCR Agent** (scans and images only) | `integration/ocr_agent.py` | `OCRResult {text, confidence, pages, engine, error}` |
+| Input flow → **OCR Agent** (scans and images only) | `integration/ocr_agent.py` → Vishwesh's `OCRAgent.extract_from_bytes` (built-in Tesseract until his package is in the repo) | `OCRResult {text, confidence, pages, engine, error, warnings}` |
 | OCR text → **Screening Agent** | `core/graph.py` → `core/legacy/*` | `ParsedResume {filename, raw_text, file_hash, input_source, ocr, error}` |
-| Screening → **Interview Question Agent** | `integration/interview_agent.py` | screened candidate + processed JD |
-| Interview Agent → output / UI / DB | `core/legacy/final_output.py`, `frontend/app.py` | `InterviewQuestions {technical, hr_behavioral, project_experience, skill_gap, source}` |
+| Screening → **Interview Question Agent** | `integration/interview_agent.py` → `integration/divya_interview_adapter.py` → Divya's `generate_interview_kit` | screened candidate + processed JD, converted to her `job` / `candidate` shapes |
+| Interview Agent → output | `core/legacy/final_output.py` | `InterviewQuestions {technical, hr_behavioral, project_experience, skill_gap, source, kit}` (`kit` = her full output with difficulty and evaluation key points) |
+| Output → **database** → **HR dashboard** (team mode) | `database/models.py`, `frontend/api_client.py`, `frontend/app.py` | evaluations under the job selected in the dashboard; `details` JSON holds projects, OCR info and the interview kit |
 
 All formats are defined and validated in `integration/contracts.py`. The LangGraph pipeline now has
 14 nodes. `interview_questions` runs after `candidate_summary_llm`, and the parser node routes scanned
 files to OCR.
 
-**Plug-in points for team modules.** Set `OCR_AGENT_MODULE` to a module exposing
-`extract_text(content, filename)` (Vishwesh's OCR Agent), or `INTERVIEW_AGENT_MODULE` to a module exposing
-`generate_questions(candidate, jd)` (Divya's Interview Agent). Their output is normalised and validated.
-If a module crashes or returns bad data, the built-in implementation takes over for that candidate.
+**Teammates' modules (round 2, after PRs #2 and #3 were merged).**
+- *Divya's Interview Agent* is the default question generator in the pipeline (`INTERVIEW_AGENT=divya`).
+  Her technical questions about missing skills fill `skill_gap`; `project_deep_dive` fills `project_experience`;
+  `behavioral` fills `hr_behavioral`. Her kit only asks about skills the candidate *has* when there are no
+  gaps, so `technical` is filled from the template in that case (recorded in `supplemented_from_template`).
+  Only the top `INTERVIEW_LLM_TOP_N` candidates may use her LLM path; the rest use her own deterministic generator.
+- *Vishwesh's OCR Agent* is called through the API in his `INTEGRATION_CONTRACT.md`, and his result
+  schema is mapped onto `OCRResult`. It is picked up automatically from `ocr_agent_v2/` once his package is present.
+- *Divya's HR dashboard* "Live Team Backend" mode now runs on the real pipeline (see bugs 13–18).
+
+Other modules can still be plugged in with `OCR_AGENT_MODULE` / `INTERVIEW_AGENT_MODULE`. Output is
+normalised and validated, and if a module crashes or returns bad data, the built-in implementation takes over for that candidate.
 
 **UI / API changes**
-- `POST /api/analyze` accepts image and scanned-PDF resumes.
-- `GET /api/health` reports OCR status.
-- The candidate dossier shows an OCR notice (engine, confidence) and an *Interview questions* panel with four tabs.
-- The candidate report download includes the questions.
+- `POST /api/analyze` accepts image and scanned-PDF resumes, plus an optional `job_id` to store results under an existing job.
+- `GET /api/health` reports OCR status (Vishwesh's agent and Tesseract).
+- HR dashboard (team mode):
+  - the uploader accepts scans and images;
+  - the per-file status reflects what really happened (text / OCR with confidence / unreadable);
+  - the candidate profile shows an OCR or unreadable badge;
+  - the pipeline's interview kit is shown without regenerating it;
+  - `DATA_SOURCE_MODE` in `.env` sets the starting mode.
+- The original HireSight UI was replaced by Divya's dashboard in PR #3. It is kept as `frontend/app_hiresight_original.py`.
 
 ## 2. Test assets
 
 | Asset | What it covers |
 |---|---|
-| `tests/test_integration.py` (19 tests) | OCR routing for text, image and scanned PDF; OCR failure handling; external-module plug-ins; interview question normalisation and fallbacks; end-to-end graph runs with mixed inputs; API uploads; regression tests for every bug below |
+| `tests/test_integration.py` (26 tests) | OCR routing for text, image and scanned PDF; OCR failure handling; Vishwesh's OCR result mapping (stub that follows his contract); Divya's kit-to-contract mapping; external-module plug-ins; end-to-end graph runs with mixed inputs; API uploads; backend → DB → dashboard mapping; regression tests for the bugs below |
 | `tests/test_system.py` (64 tests) | Existing unit tests. Repaired: 6 passed before, 64 pass now |
 | `evaluation/generate_test_resumes.py` | 100 reproducible resumes (seed 42) in 4 relevance tiers. 80 are `.txt`, 10 are images and 10 are image-only PDFs, with skew, noise, low-contrast, blur and small-scan variants. Ground truth goes to `manifest.json` |
 | `evaluation/run_evaluation.py` | Runs the full pipeline and scores data transfer, OCR, screening, ranking, interview questions and timing |
@@ -59,6 +73,12 @@ If a module crashes or returns bad data, the built-in implementation takes over 
 | 10 | Summary LLM retried Ollama for every candidate when it was offline | About 4 s lost per candidate: **481 s → 53 s** for 100 resumes after the fix | Reachability is checked once, then templates are used |
 | 11 | `BGE_MODEL` in `.env.example` was ignored (model hard-coded) | The embedding model could not be configured | The graph reads `BGE_MODEL` |
 | 12 | Test suite imported from the removed `langflow/components` folder; the API fixture skipped app start-up | 52 of 64 tests failed on a clean checkout | Fixed paths and fixture; updated tests for the current health and shortlist API |
+| 13 | `persist_results` read flat keys (`final_score`, `ai_summary`, `personal_info`) from the pipeline's nested final output | **Every candidate saved to the DB had 0 scores, no skills, no name, email or summary**; the HR dashboard's team mode showed exactly that | Final output converted to the stored field names before saving |
+| 14 | `persist_results` read `processed_jd`, which the final output does not have | Every saved job was "Unknown Position" with no description or skills | Job built from the output's `job` block |
+| 15 | Backend always created a new job per upload | Resumes uploaded from the dashboard landed under a different job than the one selected, so they never appeared in its rankings | `job_id` form field; dashboard sends the selected job; ranks recomputed per job |
+| 16 | Dashboard gave `/api/health` 2 s, but the health check waited ~4 s for an offline Ollama (Windows `localhost` IPv6 retry) | Team mode **silently fell back** to local keyword scoring with no OCR and no screening agent, and reported scanned images as "Success" | Health probe uses 127.0.0.1 with a 1 s timeout; dashboard waits ≥5 s; local fallback now reports image files as failed (OCR needs the backend) |
+| 17 | Dashboard start mode hard-coded to `mock`; `.env` not loaded before `DATA_SOURCE_MODE` was read | The integrated pipeline was never the default; uploads used simulated OCR | Start mode follows `DATA_SOURCE_MODE`; `.env` loaded first |
+| 18 | DB had no place for projects, OCR info or interview questions | Dashboard deep-dive questions had no projects to use; pipeline questions were lost | `evaluations.details` JSON column, with an automatic migration for existing databases |
 
 ## 4. Results (100 resumes, latest run)
 
@@ -71,18 +91,29 @@ If a module crashes or returns bad data, the built-in implementation takes over 
 | Score formula | 0 mismatches (final = weighted sum) |
 | Ranking, readable resumes | Spearman **0.97**, cross-tier pairs **100%** in order, NDCG@10 **1.0**, precision@20 strong **100%** |
 | Ranking, all 100 | Spearman 0.62: the 20 scans were unreadable without Tesseract and scored 0 (see the limitations below) |
-| Interview questions | All 4 categories for **100%** of candidates; **100%** of missing required skills covered by a gap question; **100%** of technical questions name the candidate's skill; **100%** of project questions name the candidate's own project or employer; 81/100 distinct question sets (the 20 unreadable candidates share a generic set) |
-| Speed | 0.53 s per resume on CPU with `all-MiniLM-L6-v2`, Ollama offline |
+| Interview questions (Divya's agent, deterministic mode) | All 4 categories for **100%** of candidates; **100%** of missing required skills covered by a gap question; **100%** of technical questions name the candidate's skill; **75%** of project questions name the candidate's own project (the other 25% are the non-technical candidates, who list no projects: her generator then asks a generic project question and does not use past jobs); 72/100 distinct question sets |
+| Dashboard end-to-end (team mode, live API, 10 resumes) | Uploaded under the selected job (1 job in DB). Real names, scores, matched/missing skills and projects shown, plus a pipeline interview kit (4 technical / 3 project / 3 behavioural). The 2 scans were reported as failed (no Tesseract) instead of "Success" |
+| Speed | 0.58 s per resume on CPU with `all-MiniLM-L6-v2`, Ollama offline |
 
 ## 5. Limitations and next steps
 
+- **Vishwesh's OCR package is not in the repository.** PR #2 added his runner, tests and documents, but
+  not the `ocr_agent/` package (`agent.py`, `loader.py`, `preprocessor.py`, `cleaner.py`) or `samples/`.
+  So `python -m unittest test_ocr_agent` fails with `No module named 'ocr_agent'`. The adapter is
+  ready and tested against his documented API; it will be used as soon as the package is pushed to `ocr_agent_v2/ocr_agent/`.
+- **Privacy: Divya's LLM path is cloud-based.** If `GROQ_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY`
+  is set, candidate data (name, skills, projects, summary) is sent to that provider. This conflicts with
+  the README's "100% local" claim, so the team should decide which way to go before the demo.
 - **OCR quality has not been measured yet.** Tesseract is not installed on the test machine. The 20 scans
   were correctly routed to the OCR Agent and correctly flagged as unreadable without crashing, but
-  character and word accuracy, and skill recall after OCR, still need a run with Tesseract (or with
-  Vishwesh's module through `OCR_AGENT_MODULE`). The report fills those numbers in automatically.
-- **LLM-generated interview questions were not tested live.** Ollama was not running, so all 100
-  candidates used the template generator. The JSON parsing and normalisation of LLM output is covered
-  by unit tests with a mocked response.
+  character and word accuracy, and skill recall after OCR, still need a run with Tesseract (ideally
+  through Vishwesh's package once it is pushed). The report fills those numbers in automatically.
+- **LLM-generated interview questions were not tested live.** No API key was configured, so all 100
+  candidates used Divya's deterministic generator. Her LLM path, and the mapping of its output, still
+  need one run with a key set (top 10 candidates only, by default).
+- **Interview agent feedback for Divya:** for candidates without projects, her project deep-dive could use
+  past jobs instead of a generic question. Technical questions about the candidate's *existing* skills
+  are only produced when there are no gaps; the integration fills that category from the template for now.
 - The test set is synthetic and uses one resume layout. Before the final demo, add a batch of real (anonymised) resumes.
 - The evaluation used `all-MiniLM-L6-v2` (as in the work plan). The app default is still `BAAI/bge-m3`.
   Set `BGE_MODEL` to choose.
